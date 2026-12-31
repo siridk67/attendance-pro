@@ -1,0 +1,643 @@
+{
+ "app": "attendance-pro-blocks",
+ "v": 1,
+ "updated": "2026-12-31T01:55:00.000Z",
+ "subjects": [
+  "Anatomy",
+  "Physiology",
+  "Histology",
+  "Biochemistry",
+  "Pathology",
+  "Pharmacology",
+  "Microbiology",
+  "Immunology",
+  "Community Medicine",
+  "Genetics",
+  "Embryology",
+  "Biostatistics",
+  "Epidemiology",
+  "Behavioral Science",
+  "Medical Ethics",
+  "ICM",
+  "Clinical Skills"
+ ],
+ "blocks": [
+  {
+   "id": "blk-biostat",
+   "name": "Biostat & Epi",
+   "hours": 33,
+   "pct": 20,
+   "allowed": null,
+   "color": "#1F5FBF",
+   "start": "2026-12-20",
+   "end": "2027-01-03"
+  },
+  {
+   "id": "blk-icm2",
+   "name": "ICM II",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#C2410C",
+   "start": "2026-08-24",
+   "end": "2027-06-03"
+  },
+  {
+   "id": "blk-endo",
+   "name": "Endo & MBM",
+   "start": "2026-08-23",
+   "end": "2026-10-08",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#B45309"
+  },
+  {
+   "id": "blk-renal",
+   "name": "Renal",
+   "start": "2026-10-11",
+   "end": "2026-11-08",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#0369A1"
+  },
+  {
+   "id": "blk-neuro",
+   "name": "Med. Neuro",
+   "start": "2026-11-08",
+   "end": "2026-12-20",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#7C3AED"
+  },
+  {
+   "id": "blk-ic104",
+   "name": "IC104",
+   "start": "2026-08-25",
+   "end": "2027-01-05",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#4D7C0F"
+  },
+  {
+   "id": "blk-hdmind",
+   "name": "HD & Mind",
+   "start": "2027-01-17",
+   "end": "2027-02-18",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#0F766E"
+  },
+  {
+   "id": "blk-cdm",
+   "name": "CDM",
+   "start": "2027-02-23",
+   "end": "2027-03-25",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#BE185D"
+  },
+  {
+   "id": "blk-hem",
+   "name": "Hematology",
+   "start": "2027-03-28",
+   "end": "2027-04-18",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#B91C1C"
+  },
+  {
+   "id": "blk-repro",
+   "name": "Reproductive",
+   "start": "2027-04-19",
+   "end": "2027-05-30",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#DB2777"
+  },
+  {
+   "id": "blk-fpcs",
+   "name": "Family Physician in the Community Setting",
+   "start": "2027-03-14",
+   "end": "2027-05-06",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#65A30D"
+  },
+  {
+   "id": "blk-ethics",
+   "name": "Ethics",
+   "start": "2027-06-06",
+   "end": "2027-06-20",
+   "hours": null,
+   "pct": 20,
+   "allowed": null,
+   "color": "#475569"
+  }
+ ],
+ "lectures": [
+  {
+   "id": "b01",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Introduction",
+   "date": "2026-12-24",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "b02",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L1 Types of Variables",
+   "date": "2026-12-24",
+   "time": "09:00",
+   "hours": 1
+  },
+  {
+   "id": "b03",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L2 Displaying of Data",
+   "date": "2026-12-24",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "b04",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Application 1 (L1 & L2)",
+   "date": "2026-12-24",
+   "time": "11:00",
+   "hours": 1
+  },
+  {
+   "id": "b05",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L3 Measures of Central Tendency",
+   "date": "2026-12-24",
+   "time": "13:00",
+   "hours": 1
+  },
+  {
+   "id": "b06",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L4 Measures of Variability and Dispersion",
+   "date": "2026-12-24",
+   "time": "14:00",
+   "hours": 1
+  },
+  {
+   "id": "b07",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Application 2 (L3 & L4)",
+   "date": "2026-12-27",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "b08",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L5 The Normal Distribution",
+   "date": "2026-12-27",
+   "time": "09:00",
+   "hours": 1
+  },
+  {
+   "id": "b09",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L6 Population and Samples",
+   "date": "2026-12-27",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "b10",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L7 Sampling Techniques",
+   "date": "2026-12-27",
+   "time": "11:00",
+   "hours": 1
+  },
+  {
+   "id": "b11",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Application 3 (L7)",
+   "date": "2026-12-27",
+   "time": "13:00",
+   "hours": 1
+  },
+  {
+   "id": "b12",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L8 Confidence Interval",
+   "date": "2026-12-28",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "b13",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Application 4 (L8)",
+   "date": "2026-12-28",
+   "time": "09:00",
+   "hours": 1
+  },
+  {
+   "id": "b14",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L9 Hypothesis Testing",
+   "date": "2026-12-28",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "b15",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L10 Uses of 2×2 Tables",
+   "date": "2026-12-28",
+   "time": "11:00",
+   "hours": 1
+  },
+  {
+   "id": "b16",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Application 5 (L9 & L10)",
+   "date": "2026-12-28",
+   "time": "13:00",
+   "hours": 1
+  },
+  {
+   "id": "b17",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "L11 Tests of Significance",
+   "date": "2026-12-28",
+   "time": "14:00",
+   "hours": 1
+  },
+  {
+   "id": "b18",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Capstone-1 Practice 1",
+   "date": "2026-12-29",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "b19",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L12 Introduction to Epidemiology",
+   "date": "2026-12-29",
+   "time": "09:00",
+   "hours": 1
+  },
+  {
+   "id": "b20",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L13 Counts, Proportions, Ratios and Rates",
+   "date": "2026-12-29",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "b21",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L14 Morbidity Indices",
+   "date": "2026-12-29",
+   "time": "11:00",
+   "hours": 1
+  },
+  {
+   "id": "b22",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L15 Mortality Indices",
+   "date": "2026-12-29",
+   "time": "13:00",
+   "hours": 1
+  },
+  {
+   "id": "b23",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "Application 6 (L14 & L15)",
+   "date": "2026-12-29",
+   "time": "14:00",
+   "hours": 1
+  },
+  {
+   "id": "b24",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L16 Measure of Burden of Disease",
+   "date": "2026-12-30",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "b25",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L17 Screening",
+   "date": "2026-12-30",
+   "time": "09:00",
+   "hours": 1
+  },
+  {
+   "id": "b26",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L18 Surveillance",
+   "date": "2026-12-30",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "b27",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L19 Investigation of an Outbreak",
+   "date": "2026-12-30",
+   "time": "11:00",
+   "hours": 1
+  },
+  {
+   "id": "b28",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "Application 7 (L17, L18 & L19)",
+   "date": "2026-12-30",
+   "time": "13:00",
+   "hours": 1
+  },
+  {
+   "id": "b29",
+   "blockId": "blk-biostat",
+   "subject": "Biostatistics",
+   "title": "Capstone-2 Practice 2",
+   "date": "2026-12-31",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "b30",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L20 Observational Research Designs-1",
+   "date": "2026-12-31",
+   "time": "09:00",
+   "hours": 1
+  },
+  {
+   "id": "b31",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L21 Observational Research Designs-2",
+   "date": "2026-12-31",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "b32",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L22 Experimental Research Designs",
+   "date": "2026-12-31",
+   "time": "11:00",
+   "hours": 1
+  },
+  {
+   "id": "b33",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "L23 Errors in Epidemiological Studies",
+   "date": "2026-12-31",
+   "time": "13:00",
+   "hours": 1
+  },
+  {
+   "id": "b34",
+   "blockId": "blk-biostat",
+   "subject": "Epidemiology",
+   "title": "Application 8 & 9 (L20–L23)",
+   "date": "2026-12-31",
+   "time": "14:00",
+   "hours": 1
+  },
+  {
+   "id": "i01",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Introduction",
+   "date": "2026-09-21",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i02",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "General Physical Examination",
+   "date": "2026-09-21",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i03",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Examination of Jugular Venous Pressure",
+   "date": "2026-09-28",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i04",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Examination of a Mass",
+   "date": "2026-10-05",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i05",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Lymph Node + Thyroid Examination",
+   "date": "2026-10-12",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i06",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Breast Examination",
+   "date": "2026-10-19",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i07",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Examination of Anus and Rectum",
+   "date": "2026-10-26",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i08",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Male Genitalia + Prostate Examination",
+   "date": "2026-11-02",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i09",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Urinary Catheterization",
+   "date": "2026-11-09",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i10",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Examination of Female Pelvis",
+   "date": "2026-11-16",
+   "time": "08:00",
+   "hours": 1
+  },
+  {
+   "id": "i11",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Nasogastric Intubation",
+   "date": "2026-11-30",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i12",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Skin Suturing",
+   "date": "2026-12-07",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i13",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Nervous System: Cranial Nerves",
+   "date": "2027-01-18",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i14",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Nervous System: Sensory System",
+   "date": "2027-01-25",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i15",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Nervous System: Motor System",
+   "date": "2027-02-01",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i16",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Examination of Vascular System",
+   "date": "2027-03-29",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i17",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Growth and Development",
+   "date": "2027-04-05",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i18",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Basic Pediatric Physical Examination",
+   "date": "2027-04-12",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i19",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Oral Endotracheal Intubation",
+   "date": "2027-04-19",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i20",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "Introduction to BLS",
+   "date": "2027-04-26",
+   "time": "10:00",
+   "hours": 1
+  },
+  {
+   "id": "i21",
+   "blockId": "blk-icm2",
+   "subject": "ICM",
+   "title": "IM, SQ, ID Injections + IV Cannulation",
+   "date": "2027-05-03",
+   "time": "10:00",
+   "hours": 1
+  }
+ ]
+}
