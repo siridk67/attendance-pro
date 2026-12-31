@@ -60,7 +60,15 @@ button{cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .meta{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .lbl{display:block;font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row2>*{min-width:0}
+.datewrap{position:relative;display:block;min-width:0}
+.datewrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.dtxt{display:flex;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.date-row .datewrap{display:inline-block;min-width:170px}
+.exrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.ev .evtxt{flex:1;min-width:0;cursor:pointer}
+.ev .datewrap .dtxt{min-height:34px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:13px;font-weight:600}
 .sel{position:relative}
 .sel select{appearance:none;-webkit-appearance:none;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 36px 10px 12px;min-height:46px;font-weight:500}
 .sel::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
@@ -145,22 +153,36 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 /* calendar */
 .cal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 4px}
 .cal-head h2{font-family:var(--f-display);font-size:20px;margin:0}
-.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:6px 8px 12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:4px 0 8px}
 .cal-dow{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding-bottom:4px}
-.day{border:0;background:transparent;border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-variant-numeric:tabular-nums}
+.day{border:1px solid var(--line);background:var(--surface);border-radius:14px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 2px 6px;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden}
+.day.blank{visibility:hidden}
+.day.free{border-style:dashed;background:transparent}
+.day.exam{background:linear-gradient(180deg,#DC3545,#F2555E);border-color:transparent;color:#fff}
+.day.exam b{color:#fff!important}
+.day.event{background:var(--accent-soft);border-color:var(--accent)}
+.day .dl.sm{font-size:8.5px;letter-spacing:-.01em}
+.day .dl{font-size:10.5px;font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.day.event .dl{color:var(--accent)}
+.day.free .dl{color:var(--muted);font-weight:500}
 .day.out{opacity:.35}
-.day.today b{color:var(--accent)}
-.day[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
-.day.quiz{background:var(--late-soft)} .day.quiz b{color:var(--late)}
-.day.exam{background:var(--absent-soft)} .day.exam b{color:var(--absent)}
+.day.today{border:2px solid var(--accent)}
+.day[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
 .badge.exam{background:var(--absent-soft);color:var(--absent)}
 .tkind{font-weight:700;letter-spacing:.04em}
 .tkind.exam{color:var(--absent)} .tkind.quiz{color:var(--late)}
-.cal-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 14px 12px}
-.cal-key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
-.day b{font-size:15px;font-weight:600}
-.dots{display:flex;gap:3px;height:6px}
-.dots i{width:6px;height:6px;border-radius:50%}
+.cal-key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:4px 2px 0}
+.cal-key span{display:inline-flex;align-items:center;gap:6px}
+.ev{display:flex;align-items:center;gap:10px;width:100%;border-radius:14px;padding:14px 16px;font-weight:700;border:0;text-align:left}
+.ev.exam{background:linear-gradient(90deg,#DC3545,#F2555E);color:#fff}
+.ev.event{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.ev.free{background:transparent;color:var(--muted);border:1px dashed var(--line);font-weight:500}
+.ev small{font-weight:500;opacity:.9}
+.evs{display:flex;flex-direction:column;gap:8px}
+.day b{font-size:16px;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%;padding:0 2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dots i.q{width:8px;height:8px;border-radius:2px;background:var(--late);transform:rotate(45deg);margin:0 2px}
 .blk-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
 .blk-legend i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .lec{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -174,7 +196,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 .badge.todo{background:var(--accent-soft);color:var(--accent)}
 .badge.prog{background:var(--late-soft);color:var(--late)}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
-.day-title{font-family:var(--f-display);font-size:17px;font-weight:700;margin:4px 2px 0}
+.day-title{font-size:13px;font-weight:700;margin:4px 2px 0;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;border-radius:9px;padding:8px 4px;font-weight:500;color:var(--muted);font-size:14px}
@@ -288,7 +310,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       </div>
     </div>
     <div class="date-row">
-      <input type="date" id="tDate" aria-label="Date" dir="ltr" lang="en">
+      <span class="datewrap"><span class="dtxt"></span><input type="date" id="tDate" aria-label="Date" dir="ltr" lang="en"></span>
     </div>
     <div class="status" id="tStatus"><i></i><span></span></div>
   </section>
@@ -323,20 +345,26 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     <h1 class="brand">Calendar</h1>
     <button class="icon-btn" type="button" data-open-settings aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
-  <div class="blk-legend" id="calLegend"></div>
-  <section class="card">
-    <div class="cal-head">
+  <section>
+    <div class="cal-head" style="padding:0 0 8px">
       <button class="icon-btn" type="button" id="calPrev" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
       <h2 id="calTitle"></h2>
       <button class="icon-btn" type="button" id="calNext" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-key"><span><i style="background:var(--absent-soft);box-shadow:inset 0 0 0 1px var(--absent)"></i>Exam (Mid, Final, OSPE)</span><span><i style="background:var(--late-soft);box-shadow:inset 0 0 0 1px var(--late)"></i>Quiz (TBL, PI, Capstone)</span></div>
+    <div class="cal-key">
+      <span><i style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></i>Lecture</span>
+      <span><i style="width:9px;height:9px;border-radius:2px;background:var(--late);transform:rotate(45deg)"></i>Quiz</span>
+      <span><i style="width:13px;height:13px;border-radius:4px;background:#E5484D"></i>Exam</span>
+      <span><i style="width:13px;height:13px;border-radius:4px;background:var(--accent-soft);border:1px solid var(--accent)"></i>Event</span>
+      <span><i style="width:13px;height:13px;border-radius:4px;border:1px dashed var(--muted)"></i>Free day</span>
+    </div>
   </section>
   <div class="top">
     <p class="day-title" id="calDayTitle"></p>
     <button class="chip" type="button" id="calToday">Today</button>
   </div>
+  <div class="evs" id="calEvents"></div>
   <ol class="card list" id="calList"></ol>
   <button class="chip primary" type="button" id="calAdd" style="align-self:flex-start">+ Add lecture</button>
 </main>
@@ -357,7 +385,8 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
   </section>
   <div class="seg" role="group" aria-label="History view">
     <button type="button" id="segStu" aria-pressed="true">Students</button>
-    <button type="button" id="segLec" aria-pressed="false">Block lectures</button>
+    <button type="button" id="segLec" aria-pressed="false">Lectures</button>
+    <button type="button" id="segRecent" aria-pressed="false">Recent</button>
   </div>
   <div id="recStu">
     <div class="tools" style="margin-bottom:10px">
@@ -368,6 +397,10 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       <button class="chip" type="button" id="rSort">Sort: Name</button>
     </div>
     <ol class="card list" id="rStuList"></ol>
+  </div>
+  <div id="recRecent" hidden>
+    <p class="hint" style="margin:0 2px 10px">Your latest finished attendance, newest first, from all blocks.</p>
+    <ol class="card list" id="rRecentList"></ol>
   </div>
   <div id="recLec" hidden>
     <div class="tools" style="margin-bottom:10px">
@@ -490,14 +523,24 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     <div class="field"><label for="bName">Block name</label><input class="txt" id="bName" required></div>
     <div class="field"><label for="bClass">Class</label><div class="sel"><select id="bClass"></select></div></div>
     <div class="row2">
-      <div class="field"><label for="bStart">Starts</label><input class="txt" id="bStart" type="date" dir="ltr" lang="en"></div>
-      <div class="field"><label for="bEnd">Ends</label><input class="txt" id="bEnd" type="date" dir="ltr" lang="en"></div>
+      <div class="field"><label for="bStart">Starts</label><span class="datewrap"><span class="dtxt"></span><input id="bStart" type="date" dir="ltr" lang="en"></span></div>
+      <div class="field"><label for="bEnd">Ends</label><span class="datewrap"><span class="dtxt"></span><input id="bEnd" type="date" dir="ltr" lang="en"></span></div>
     </div>
     <div class="row2">
       <div class="field"><label for="bHours">Total hours</label><input class="txt" id="bHours" type="number" inputmode="decimal" min="0" step="1"></div>
       <div class="field"><label for="bPct">Allowed absence %</label><input class="txt" id="bPct" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
     </div>
     <div class="calc" id="bCalc"></div>
+    <div id="bMore" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Exams</h3>
+      <div id="bExams" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="btns">
+        <button class="btn" type="button" id="bAddExam">+ Add exam</button>
+        <label class="btn" for="bImport" style="display:flex;align-items:center;justify-content:center">Import lectures</label>
+        <input type="file" id="bImport" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint">Import lectures adds the lectures from a file I send you to this block. Dates or titles that changed get updated; your attendance stays.</p>
+    </div>
     <div class="btns">
       <button class="btn primary" type="submit">Save</button>
       <button class="btn" type="button" data-close>Cancel</button>
@@ -569,7 +612,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
           <div class="field"><label for="ldName">Title</label><input class="txt" id="ldName"></div>
         </div>
         <div class="row2">
-          <div class="field"><label for="ldDate">Date</label><input class="txt" id="ldDate" type="date" dir="ltr" lang="en"></div>
+          <div class="field"><label for="ldDate">Date</label><span class="datewrap"><span class="dtxt"></span><input id="ldDate" type="date" dir="ltr" lang="en"></span></div>
           <div class="field"><label for="ldTime">Time</label><input class="txt" id="ldTime" type="time" dir="ltr" lang="en"></div>
         </div>
         <div class="row2">
@@ -601,7 +644,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       <div class="field"><label for="aTitle">Title</label><input class="txt" id="aTitle" autocomplete="off"></div>
     </div>
     <div class="row2">
-      <div class="field"><label for="aDate">Date</label><input class="txt" id="aDate" type="date" dir="ltr" lang="en" required></div>
+      <div class="field"><label for="aDate">Date</label><span class="datewrap"><span class="dtxt"></span><input id="aDate" type="date" dir="ltr" lang="en" required></span></div>
       <div class="field"><label for="aTime">Time</label><input class="txt" id="aTime" type="time" dir="ltr" lang="en"></div>
     </div>
     <div class="row2">
@@ -623,7 +666,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
   const $ = s => document.getElementById(s);
   const uid = () => Math.random().toString(36).slice(2,10);
   const LS = 'attendance-pro-v1';
-  const DEFAULT_SUBJECTS = ['Anatomy','Physiology','Histology','Biochemistry','Pathology','Pharmacology','Microbiology','Immunology','Community Medicine','Genetics','Embryology','Biostatistics','Epidemiology','Behavioral Science','Medical Ethics','ICM','Clinical Skills'];
+  const DEFAULT_SUBJECTS = ['Anatomy','Physiology','Histology','Biochemistry','Pathology','Pharmacology','Microbiology','Immunology','Community Medicine','Genetics','Biostatistics','Epidemiology','Behavioral Science','Medical Ethics','ICM','Clinical Skills'];
   const PALETTE = ['#1F5FBF','#C2410C','#0F766E','#7C3AED','#B45309','#BE185D','#0369A1','#4D7C0F'];
   const ACCENTS = {blue:['#1F5FBF','#6EA4FF'], teal:['#0F766E','#3FC1B0'], purple:['#6D28D9','#A98BFF'], pink:['#BE185D','#F47AB0'], orange:['#C2410C','#FF9A62']};
   const THEMES = [['system','Automatic','linear-gradient(135deg,#F3F5F9 50%,#0B1324 50%)'],['light','White','#F3F5F9'],['navy','Dark blue','#0B1324'],['black','Black','#000000']];
@@ -649,6 +692,8 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     if(!s.blocks.find(b=>b.id===s.draft.blockId)) s.draft.blockId = s.blocks[0] ? s.blocks[0].id : null;
     if(!ACCENTS[s.accent]) s.accent = 'blue';
     if(!THEMES.some(t=>t[0]===s.theme)) s.theme = 'system';
+    if(!Array.isArray(s.events)) s.events = [];
+    if(!s.mig1){ s.subjects = s.subjects.filter(x=>x!=='Embryology'); s.mig1 = true; }
     s.v = 2;
     return s;
   }
@@ -709,6 +754,13 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
   const fmtShort = new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short'});
   const fmtMonth = new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
   const fmtHij = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+  function refreshDates(){
+    document.querySelectorAll('.datewrap').forEach(w=>{ const i = w.querySelector('input'), t = w.querySelector('.dtxt'); if(!t) return;
+      if(w.closest('.ev')){ t.textContent = 'Change date'; return; }
+      t.textContent = i.value ? dObj(i.value).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short', year:'numeric'}) : (w.dataset.empty || 'Choose date'); });
+  }
+  document.addEventListener('input', e=>{ if(e.target.type==='date') refreshDates(); }, true);
+  document.addEventListener('change', e=>{ if(e.target.type==='date') refreshDates(); }, true);
   const lecLabel = l => [l.subject, l.title].filter(Boolean).join(' · ') || 'Lecture';
   function autoType(t){ t = t || ''; if(/\b(mid|final|ospe)\b|\bexam\b|midexam/i.test(t)) return 'exam'; if(/^(tbl|pi|capstone|quiz)|\b(tbl|pi|capstone|quiz)\s*-?\d*\b/i.test(t)) return 'quiz'; if(/^lab/i.test(t)) return 'lab'; return 'lecture'; }
   const typeOf = l => l.type || autoType(l.title);
@@ -829,7 +881,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     fillBlockSelect($('tBlock'), d.blockId, true);
     fillSubjectSelect($('tSubject'), d.subject, true);
     if(document.activeElement !== $('tTitle')) $('tTitle').value = d.title || '';
-    $('tDate').value = d.date;
+    $('tDate').value = d.date; refreshDates();
     renderUpNext(l);
 
     const st = $('tStatus'), sp = st.querySelector('span');
@@ -981,7 +1033,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     let l = current();
     if(l && l.done){ l.done = false; dropIfEmpty(l); save(); renderTake(); toast('Marked as not done'); return; }
     if(!hasMarks(l)){ toast('Mark the students who came first'); return; }
-    l = ensureLecture(); l.done = true; save(); renderTake();
+    l = ensureLecture(); l.done = true; l.doneAt = Date.now(); save(); renderTake();
     toast('Attendance taken ✅');
   };
 
@@ -997,41 +1049,78 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     else { b.className='badge todo'; b.textContent = 'Take attend'; }
     return b;
   }
+  const eventsOn = d => S.events.filter(e=>e.date<=d && d<=(e.end||e.date));
+  function shortLabel(t){
+    t = t || '';
+    if(/progress/i.test(t)) return 'Progress';
+    if(/ospe/i.test(t)) return 'OSPE';
+    if(/\bmid/i.test(t)) return 'Mid';
+    if(/final/i.test(t)) return 'Final';
+    if(/advis/i.test(t)) return 'Advising';
+    if(/eid/i.test(t)) return 'Eid';
+    if(/prep|study/i.test(t)) return 'Prep';
+    return t.split(' ')[0].slice(0,9);
+  }
   function renderCal(){
-    const leg = $('calLegend'); leg.textContent='';
-    sortedBlocks().filter(b=>!b.end || b.end >= ymd(new Date(calMonth.getFullYear(), calMonth.getMonth(), 1))).filter(b=>!b.start || b.start <= ymd(new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 0))).forEach(b=>{ const s=document.createElement('span'); const i=document.createElement('i'); i.style.background=b.color; s.append(i, document.createTextNode(b.name)); leg.appendChild(s); });
     $('calTitle').textContent = fmtMonth.format(calMonth);
     const g = $('calGrid'); g.textContent='';
-    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{ const e=document.createElement('div'); e.className='cal-dow'; e.textContent=d; g.appendChild(e); });
-    const start = new Date(calMonth); start.setDate(1 - start.getDay());
+    ['S','M','T','W','T','F','S'].forEach(d=>{ const e=document.createElement('div'); e.className='cal-dow'; e.textContent=d; g.appendChild(e); });
     const byDay = {};
     S.lectures.forEach(l=>{ (byDay[l.date] ||= []).push(l); });
     const tdy = todayStr();
-    for(let k=0;k<42;k++){
-      const dt = new Date(start); dt.setDate(start.getDate()+k);
-      if(k>=35 && dt.getMonth()!==calMonth.getMonth()) break;
-      const s = ymd(dt);
+    const first = new Date(calMonth), lastDay = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 0).getDate();
+    for(let k=0;k<first.getDay();k++){ const e=document.createElement('div'); e.className='day blank'; g.appendChild(e); }
+    for(let dn=1; dn<=lastDay; dn++){
+      const dt = new Date(calMonth.getFullYear(), calMonth.getMonth(), dn), s = ymd(dt);
       const b = document.createElement('button'); b.type='button'; b.className='day';
-      if(dt.getMonth()!==calMonth.getMonth()) b.classList.add('out');
       if(s===tdy) b.classList.add('today');
       b.setAttribute('aria-pressed', s===calSel ? 'true':'false');
-      const n = document.createElement('b'); n.textContent = dt.getDate(); b.appendChild(n);
-      const kinds = (byDay[s]||[]).map(typeOf);
-      if(kinds.includes('exam')) b.classList.add('exam'); else if(kinds.includes('quiz')) b.classList.add('quiz');
-      const dots = document.createElement('span'); dots.className='dots';
-      const seen = [];
-      (byDay[s]||[]).forEach(l=>{ if(seen.includes(l.blockId)) return; seen.push(l.blockId); const blk = blockById(l.blockId); const i=document.createElement('i'); i.style.background = blk ? blk.color : 'var(--muted)'; dots.appendChild(i); });
-      b.appendChild(dots);
+      const n = document.createElement('b'); n.textContent = dn; b.appendChild(n);
+      const lecs = byDay[s]||[], evs = eventsOn(s);
+      const examL = lecs.find(l=>typeOf(l)==='exam'), examE = evs.find(e=>e.type==='exam'), eventE = evs.find(e=>e.type==='event'), freeE = evs.find(e=>e.type==='free');
+      const label = document.createElement('span'); label.className='dl';
+      if(examL || examE){ b.classList.add('exam'); label.textContent = shortLabel((examE||examL).title); b.appendChild(label); }
+      else if(eventE){ b.classList.add('event'); label.textContent = shortLabel(eventE.title); b.appendChild(label); }
+      if(label.textContent.length > 5) label.classList.add('sm');
+      else if(freeE && !lecs.length){ b.classList.add('free'); }
+      if(!b.classList.contains('exam')){
+        const dots = document.createElement('span'); dots.className='dots';
+        const lect = lecs.filter(l=>{ const t = typeOf(l); return t==='lecture' || t==='lab'; }).length;
+        for(let i=0;i<Math.min(4,lect);i++) dots.appendChild(document.createElement('i'));
+        if(lecs.some(l=>typeOf(l)==='quiz')){ const q = document.createElement('i'); q.className='q'; dots.appendChild(q); }
+        if(dots.childNodes.length) b.appendChild(dots);
+      }
       b.onclick = ()=>{ calSel = s; renderCal(); };
       g.appendChild(b);
     }
-    $('calDayTitle').textContent = fmtLong.format(dObj(calSel));
+    $('calDayTitle').textContent = dObj(calSel).toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'short'}).replace(',', '');
+    // events of the day
+    const evBox = $('calEvents'); evBox.textContent='';
+    const dayLecs = (byDay[calSel]||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+    eventsOn(calSel).forEach(e=>{
+      const d = document.createElement('div'); d.className = 'ev ' + e.type;
+      d.textContent = e.title; if(e.end && e.end!==e.date){ const sm = document.createElement('small'); sm.textContent = ' · ' + fmtDM(e.date) + ' – ' + fmtDM(e.end); d.appendChild(sm); }
+      evBox.appendChild(d);
+    });
+    dayLecs.filter(l=>typeOf(l)==='exam').forEach(l=>{
+      const blk = blockById(l.blockId);
+      const d = document.createElement('div'); d.className='ev exam';
+      const tx = document.createElement('span'); tx.className='evtxt'; tx.textContent = (l.title || 'Exam') + (blk ? ' · ' + blk.name : '') + (l.time ? ' · ' + l.time : '');
+      tx.onclick = ()=>openLectureSheet(l);
+      const w = document.createElement('span'); w.className='datewrap'; w.dataset.empty='Change date';
+      const t = document.createElement('span'); t.className='dtxt'; t.textContent='Change date';
+      const di = document.createElement('input'); di.type='date'; di.value = l.date; di.setAttribute('aria-label','Change exam date');
+      di.addEventListener('change', ()=>{ if(!di.value || di.value===l.date) return; l.date = di.value; save(); calSel = l.date; const t2 = dObj(calSel); calMonth = new Date(t2.getFullYear(), t2.getMonth(), 1); renderAll(); renderCal(); toast('Exam moved to ' + fmtLong.format(dObj(l.date))); });
+      w.append(t, di); d.append(tx, w);
+      evBox.appendChild(d);
+    });
     const list = $('calList'); list.textContent='';
-    const items = (byDay[calSel]||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+    const items = dayLecs.filter(l=>typeOf(l)!=='exam');
+    list.hidden = !items.length && (evBox.childNodes.length > 0);
     if(!items.length) list.appendChild(emptyLi('No lectures on this day'));
     items.forEach(l=>list.appendChild(lecItem(l, 'time', ()=>openLecture(l))));
   }
-  function lecItem(l, left, onClick){
+  function lecItem(l, left, onClick, showBlock){
     const li = document.createElement('li');
     const b = document.createElement('button'); b.type='button'; b.className='lec';
     const blk = blockById(l.blockId);
@@ -1041,7 +1130,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     else { const d = dObj(l.date); tm.innerHTML = ''; const a = document.createElement('b'); a.textContent = d.getDate(); a.style.display='block'; a.style.fontSize='17px'; a.style.color='var(--ink)'; const m = document.createElement('span'); m.textContent = d.toLocaleDateString('en-GB',{month:'short'}); tm.append(a, m); }
     const bd = document.createElement('span'); bd.className='bd';
     const t = document.createElement('b'); t.textContent = l.title || l.subject || 'Lecture';
-    const sm = document.createElement('span'); sm.textContent = left==='time' ? [blk ? blk.name : '', l.title ? l.subject : ''].filter(Boolean).join(' · ') : [l.title ? l.subject : '', fmtShort.format(dObj(l.date)).split(',')[0] + (l.time ? ' ' + l.time : '')].filter(Boolean).join(' · ');
+    const sm = document.createElement('span'); sm.textContent = left==='time' ? [blk ? blk.name : '', l.title ? l.subject : ''].filter(Boolean).join(' · ') : [showBlock && blk ? blk.name : '', l.title ? l.subject : '', fmtShort.format(dObj(l.date)).split(',')[0] + (l.time ? ' ' + l.time : '')].filter(Boolean).join(' · ');
     const kind = typeOf(l);
     if(kind==='exam' || kind==='quiz'){ const k = document.createElement('span'); k.className = 'tkind ' + kind; k.textContent = (kind==='exam' ? 'EXAM' : 'QUIZ') + ' · '; sm.prepend(k); }
     bd.append(t, sm);
@@ -1060,7 +1149,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     const cb = currentBlock(date);
     fillBlockSelect($('aBlock'), blockId || (cb && cb.id) || S.draft.blockId, false);
     fillSubjectSelect($('aSubject'), '', false);
-    $('aTitle').value = ''; $('aDate').value = date; $('aTime').value = ''; $('aHours').value = 1; $('aType').value = 'lecture';
+    $('aTitle').value = ''; $('aDate').value = date; $('aTime').value = ''; $('aHours').value = 1; $('aType').value = 'lecture'; refreshDates();
     openSheet('shAdd');
   }
   $('calAdd').onclick = ()=>openAdd(calSel);
@@ -1091,8 +1180,17 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       $('rSumBar').style.width = goal ? Math.min(100, hrs/goal*100) + '%' : '0';
       $('rSumP').textContent = (cls ? cls.name + ' · ' : '') + done.length + ' of ' + all.length + ' lectures done ✅ · ' + (allowed!=null ? fmtH(allowed) + ' absence allowed' : 'Set hours and % in Settings › Blocks');
     }
-    $('segStu').setAttribute('aria-pressed', recView==='stu'); $('segLec').setAttribute('aria-pressed', recView==='lec');
-    $('recStu').hidden = recView!=='stu'; $('recLec').hidden = recView!=='lec';
+    $('segStu').setAttribute('aria-pressed', recView==='stu'); $('segLec').setAttribute('aria-pressed', recView==='lec'); $('segRecent').setAttribute('aria-pressed', recView==='recent');
+    $('recStu').hidden = recView!=='stu'; $('recLec').hidden = recView!=='lec'; $('recRecent').hidden = recView!=='recent';
+    $('rBlock').parentElement.hidden = recView==='recent'; $('rSumCard').hidden = !b || recView==='recent';
+    if(recView==='recent'){
+      const list = $('rRecentList'); list.textContent='';
+      const when = l => l.doneAt || dObj(l.date).getTime();
+      const recent = S.lectures.filter(l=>l.done && blockById(l.blockId)).sort((x,y)=>when(y)-when(x)).slice(0,40);
+      if(!recent.length) list.appendChild(emptyLi('No attendance finished yet'));
+      recent.forEach(l=>list.appendChild(lecItem(l, 'date', ()=>openLectureSheet(l), true)));
+      return;
+    }
     if(recView==='stu'){
       const studs = studentsOf(b), st = stats(recBlock);
       const nOver = studs.filter(s=>level(st[s.id].abs, allowed)==='over').length, nWarn = studs.filter(s=>level(st[s.id].abs, allowed)==='warn').length;
@@ -1137,6 +1235,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
   $('rAddLec').onclick = ()=>{ const b = blockById(recBlock); openAdd(b && b.start && b.start > todayStr() ? b.start : todayStr(), recBlock); };
   $('segStu').onclick = ()=>{ recView='stu'; renderRec(); };
   $('segLec').onclick = ()=>{ recView='lec'; renderRec(); };
+  $('segRecent').onclick = ()=>{ recView='recent'; renderRec(); };
   document.querySelectorAll('[data-lf]').forEach(x=>x.onclick = ()=>{ recFilter = x.dataset.lf; renderRec(); });
   $('rSort').onclick = ()=>{ recSort = recSort==='name' ? 'abs' : 'name'; $('rSort').textContent = recSort==='name' ? 'Sort: Name' : 'Sort: Most absent'; renderRec(); };
   $('rSearch').addEventListener('input', e=>{ recQuery = e.target.value; renderRec(); });
@@ -1182,7 +1281,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       li.append(n, w, st); ul.appendChild(li);
     });
     fillSubjectSelect($('ldSubject'), l.subject, false);
-    $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldTime').value = l.time || ''; $('ldHours').value = l.hours || 1; $('ldType').value = typeOf(l); $('ldDetails').open = false;
+    $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldTime').value = l.time || ''; $('ldHours').value = l.hours || 1; $('ldType').value = typeOf(l); $('ldDetails').open = false; refreshDates();
     openSheet('shLecture');
   }
   $('ldForm').addEventListener('submit', e=>{
@@ -1347,8 +1446,71 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     $('bStart').value = b && b.start ? b.start : ''; $('bEnd').value = b && b.end ? b.end : '';
     $('bPct').value = b ? (b.pct != null && b.pct !== '' ? b.pct : (b.allowed != null && b.hours ? Math.round(b.allowed/b.hours*100) : 20)) : 20;
     $('bDelete').hidden = !b; $('bDelete').textContent = 'Delete block';
-    calcBlock(); subOpen('shBlock');
+    $('bMore').hidden = !b; renderBlockExams();
+    calcBlock(); subOpen('shBlock'); refreshDates();
   }
+  function renderBlockExams(){
+    const box = $('bExams'); box.textContent = '';
+    if(!blkId) return;
+    const ex = S.lectures.filter(l=>l.blockId===blkId && typeOf(l)==='exam').sort((a,b)=>a.date.localeCompare(b.date));
+    if(!ex.length){ const p = document.createElement('p'); p.className='hint'; p.textContent='No exams yet.'; box.appendChild(p); }
+    ex.forEach(l=>{
+      const row = document.createElement('div'); row.className='exrow';
+      const nm = document.createElement('input'); nm.className='txt'; nm.value = l.title || ''; nm.setAttribute('aria-label','Exam name');
+      nm.addEventListener('change', ()=>{ l.title = nm.value.trim() || 'Exam'; l.type = 'exam'; save(); renderAll(); });
+      const w = document.createElement('span'); w.className='datewrap'; const t = document.createElement('span'); t.className='dtxt';
+      const di = document.createElement('input'); di.type='date'; di.value = l.date; di.setAttribute('aria-label','Exam date');
+      di.addEventListener('change', ()=>{ if(!di.value) return; l.date = di.value; save(); renderAll(); renderBlockExams(); toast('Exam moved to ' + fmtLong.format(dObj(l.date))); });
+      w.append(t, di);
+      const del = document.createElement('button'); del.type='button'; del.className='iconbtn danger'; del.textContent='🗑️'; del.setAttribute('aria-label','Delete exam');
+      let armed = 0;
+      del.onclick = ()=>{ if(Date.now()-armed > 3000){ armed = Date.now(); del.textContent='Delete?'; del.classList.add('armed'); setTimeout(()=>{ del.textContent='🗑️'; del.classList.remove('armed'); }, 3000); return; }
+        S.lectures = S.lectures.filter(x=>x!==l); save(); renderAll(); renderBlockExams(); toast('Exam deleted'); };
+      row.append(nm, w, del); box.appendChild(row);
+    });
+    refreshDates();
+  }
+  $('bAddExam').onclick = ()=>{
+    const b = blockById(blkId); if(!b) return;
+    S.lectures.push({id:uid(), blockId:b.id, subject:'', title:'Mid Exam', date: (b.start && b.start > todayStr()) ? b.start : todayStr(), time:'', hours:1, type:'exam', marks:{}, done:false, scheduled:true});
+    save(); renderAll(); renderBlockExams(); toast('Exam added. Change its name and date.');
+  };
+  const normName = t => (t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  // find the lecture a file entry stands for: same id, or the only lecture in that block with the same title
+  function matchLecture(pl, blockId, fileList){
+    const byId = S.lectures.find(x=>x.id===pl.id); if(byId) return byId;
+    const t = key(pl.title); if(!t) return null;
+    if(fileList.filter(x=>key(x.title)===t).length !== 1) return null;
+    const mine = S.lectures.filter(x=>x.blockId===blockId && key(x.title)===t);
+    return mine.length===1 ? mine[0] : null;
+  }
+  $('bImport').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const b = blockById(blkId); const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const j = JSON.parse(String(r.result).replace(/^\uFEFF/,'')); const d = j && j.data ? j.data : j;
+        const fb = Array.isArray(d.blocks) ? d.blocks : [], fl = Array.isArray(d.lectures) ? d.lectures : [];
+        let src = fb.find(x=>normName(x.name)===normName(b.name));
+        if(!src && fb.length===1) src = fb[0];
+        const lecs = src ? fl.filter(l=>l.blockId===src.id) : (fb.length ? [] : fl);
+        if(!lecs.length){ toast('This file has no lectures for ' + b.name); return; }
+        if(src) ['hours','pct','start','end'].forEach(k=>{ if((b[k]==null || b[k]==='') && src[k]!=null) b[k] = src[k]; });
+        (d.subjects||[]).forEach(addSubject);
+        let added = 0, updated = 0;
+        lecs.forEach(pl=>{
+          const same = matchLecture(pl, b.id, lecs);
+          if(same){ const before = same.date + same.title + same.time; ['subject','title','date','time','hours','type'].forEach(k=>{ if(pl[k]!==undefined) same[k] = pl[k]; }); same.blockId = b.id; if(before !== same.date + same.title + same.time) updated++; return; }
+          const cand = {blockId:b.id, subject:pl.subject||'', title:pl.title||'', date:pl.date};
+          if(findByKey(cand)) return;
+          S.lectures.push({id:(pl.id && !S.lectures.some(x=>x.id===pl.id)) ? pl.id : uid(), blockId:b.id, subject:pl.subject||'', title:pl.title||'', date:pl.date, time:pl.time||'', hours:pl.hours||1, type:pl.type||'', marks:{}, done:false, scheduled:true}); added++;
+        });
+        save(); renderAll(); renderBlockExams(); $('bHours').value = b.hours || ''; calcBlock();
+        toast(added + ' lectures added' + (updated ? ', ' + updated + ' updated' : '') + ' to ' + b.name);
+      }catch(err){ toast('This file isn’t an Attendance Pro file.'); }
+    };
+    r.readAsText(f, 'utf-8'); e.target.value = '';
+  });
   function calcBlock(){
     const h = +$('bHours').value || 0, p = $('bPct').value;
     $('bCalc').textContent = h && p !== '' ? 'Each student can miss ' + Math.round(h * +p / 100) + 'h (' + p + '% of ' + h + 'h).' : 'Write the total hours to see the allowed absence.';
@@ -1436,6 +1598,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       });
     });
     P.subjects.forEach(addSubject);
+    (P.events||[]).forEach(pe=>{ const ex = S.events.find(e=>e.id===pe.id || (e.date===pe.date && key(e.title)===key(pe.title))); if(ex) Object.assign(ex, pe); else S.events.push(Object.assign({}, pe)); });
     const blkMap = {};
     P.blocks.forEach(pb=>{
       let b = S.blocks.find(x=>key(x.name)===key(pb.name));
@@ -1447,12 +1610,14 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     P.lectures.forEach(pl=>{
       const bid = blkMap[pl.blockId]; if(!bid) return;
       const cand = Object.assign({}, pl, {blockId:bid});
+      const same = matchLecture(pl, bid, P.lectures.filter(x=>x.blockId===pl.blockId));
+      if(same){ ['subject','title','date','time','hours','type'].forEach(k=>{ if(pl[k]!==undefined) same[k] = pl[k]; }); same.blockId = bid; added++; return; }
       if(findByKey(cand)) return;
       const marks = {}; Object.keys(pl.marks||{}).forEach(k=>{ if(stuMap[k]) marks[stuMap[k]] = pl.marks[k]; });
-      S.lectures.push(Object.assign(cand, {id:uid(), marks})); added++;
+      S.lectures.push(Object.assign(cand, {id: S.lectures.some(x=>x.id===pl.id) ? uid() : (pl.id || uid()), marks})); added++;
     });
     if(!S.draft.blockId && S.blocks[0]) S.draft.blockId = S.blocks[0].id;
-    save(); closeSheets(); renderAll(); toast('Added ' + added + ' lectures');
+    save(); closeSheets(); renderAll(); toast('Added or updated ' + added + ' lectures');
   };
 
   // ---------- shared blocks (blocks.json next to the app) ----------
@@ -1462,7 +1627,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     const blocks = S.blocks.map(b=>({id:b.id, name:b.name, start:b.start||null, end:b.end||null, hours:b.hours, pct:b.pct, allowed:b.allowed, color:b.color}));
     const ids = new Set(blocks.map(b=>b.id));
     const lectures = S.lectures.filter(l=>ids.has(l.blockId)).map(l=>({id:l.id, blockId:l.blockId, subject:l.subject||'', title:l.title||'', date:l.date, time:l.time||'', hours:l.hours||1, type:l.type||''}));
-    return {app:'attendance-pro-blocks', v:1, updated, subjects:S.subjects.slice(), blocks, lectures};
+    return {app:'attendance-pro-blocks', v:1, updated, subjects:S.subjects.slice(), blocks, lectures, events:S.events.slice()};
   }
   function applyBlocks(R){
     if(!R || R.app!=='attendance-pro-blocks' || !Array.isArray(R.blocks)) return false;
@@ -1485,6 +1650,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     });
     // lectures removed from the shared file go away here too, unless attendance was taken on them
     (S.sync.ids||[]).forEach(id=>{ if(!remoteIds.has(id)){ const l = S.lectures.find(x=>x.id===id); if(l && !hasMarks(l) && !l.done) S.lectures = S.lectures.filter(x=>x!==l); } });
+    if(Array.isArray(R.events)) S.events = R.events.slice();
     S.sync = {updated:R.updated||'', ids:[...remoteIds], blocks:[...remoteBlocks], checked:Date.now()};
     if(!S.draft.blockId && S.blocks[0]) S.draft.blockId = S.blocks[0].id;
     return true;
@@ -1663,6 +1829,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       const blob = await toPdf(lecturePages(l), 'Attendance ' + lecLabel(l) + ' ' + l.date);
       const name = ['Attendance', cls && safe(cls.name), blk && safe(blk.name), safe(l.subject), safe(l.title), l.date].filter(Boolean).join(' - ') + '.pdf';
       const ok = await shareFile(new File([blob], name, {type:'application/pdf'}), 'PDF downloaded');
+      if(ok){ l.doneAt = Date.now(); }
       if(ok && !l.done){ l.done = true; if(!S.lectures.includes(l)) S.lectures.push(l); save(); renderAll(); if(!$('shLecture').hidden) openLectureSheet(l); toast('Attendance taken ✅'); }
     }catch(e){ toast('Couldn’t create the PDF. Try again.'); }
     finally{ btn.disabled = false; lbl.textContent = old; }
