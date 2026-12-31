@@ -222,7 +222,24 @@ button{cursor:pointer}
 .theme-opt[aria-pressed="true"]{border-color:var(--accent)}
 .theme-opt i{width:28px;height:28px;border-radius:8px;flex:none;border:1px solid rgba(128,128,128,.4)}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + 84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);z-index:20;text-align:center}
+.upnext{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;text-align:left;width:100%;border-left-width:5px}
+.un-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.un-l small{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.un-l b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.un-l span{font-size:13px;color:var(--muted)}
+.blk-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 10px 10px 14px}
+.blk-row .bi{flex:1;min-width:0;display:flex;flex-direction:column}
+.blk-row .bi b{font-weight:600;overflow-wrap:anywhere}
+.blk-row .bi small{color:var(--muted);font-size:12.5px}
+.iconbtn{flex:none;min-width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0 8px;font-size:13px;font-weight:600}
+.iconbtn.danger{color:var(--absent)}
+.iconbtn.armed{background:var(--absent);border-color:var(--absent);color:#fff}
+.chip.over{color:var(--absent);border-color:var(--absent)}
+.chip.warn{color:var(--late);border-color:var(--late)}
+.chip.over[aria-pressed="true"]{background:var(--absent);color:#fff;border-color:var(--absent)}
+.chip.warn[aria-pressed="true"]{background:var(--late);color:#fff;border-color:var(--late)}
+.toast button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;padding:0 0 0 12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + 84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);z-index:20;text-align:center;display:flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -238,10 +255,10 @@ button{cursor:pointer}
     <button class="icon-btn" type="button" data-open-settings aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
-  <div class="note" id="backupNote" hidden>
-    <span id="backupNoteText">You haven't backed up yet.</span>
-    <button type="button" id="backupNoteBtn">Back up</button>
-  </div>
+  <button type="button" class="card upnext" id="upNext" hidden>
+    <span class="un-l"><small id="unLbl">Up next</small><b id="unTitle"></b><span id="unSub"></span></span>
+    <span class="badge todo" id="unBadge">Take attend</span>
+  </button>
 
   <section class="card meta" aria-label="Lecture details">
     <div>
@@ -260,11 +277,6 @@ button{cursor:pointer}
     </div>
     <div class="date-row">
       <input type="date" id="tDate" aria-label="Date" dir="ltr" lang="en">
-      <div class="hrs">
-        <span>Counts as</span>
-        <div class="step"><button type="button" id="hMinus" aria-label="Fewer hours">−</button><b id="hVal">1h</b><button type="button" id="hPlus" aria-label="More hours">+</button></div>
-      </div>
-      <span class="hijri" id="tHijri"></span>
     </div>
     <div class="status" id="tStatus"><i></i><span></span></div>
   </section>
@@ -311,7 +323,7 @@ button{cursor:pointer}
     <button class="chip" type="button" id="calToday">Today</button>
   </div>
   <ol class="card list" id="calList"></ol>
-  <button class="chip primary" type="button" id="calAdd" style="align-self:flex-start">+ Add lecture on this day</button>
+  <button class="chip primary" type="button" id="calAdd" style="align-self:flex-start">+ Add lecture</button>
 </main>
 
 <!-- ============ RECORDS ============ -->
@@ -325,6 +337,8 @@ button{cursor:pointer}
     <div class="mtxt"><span id="rSumL"></span><b id="rSumR"></b></div>
     <div class="meter big"><i id="rSumBar" style="width:0"></i></div>
     <p id="rSumP"></p>
+    <div class="tools" id="rAlerts"></div>
+    <button class="btn" type="button" id="rReport">Block report PDF</button>
   </section>
   <div class="seg" role="group" aria-label="Records view">
     <button type="button" id="segStu" aria-pressed="true">Students</button>
@@ -540,8 +554,9 @@ button{cursor:pointer}
         </div>
         <div class="row2">
           <div class="field"><label for="ldDate">Date</label><input class="txt" id="ldDate" type="date" dir="ltr" lang="en"></div>
-          <div class="field"><label for="ldHours">Hours</label><input class="txt" id="ldHours" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+          <div class="field"><label for="ldTime">Time</label><input class="txt" id="ldTime" type="time" dir="ltr" lang="en"></div>
         </div>
+        <div class="field"><label for="ldHours">Counts as (hours)</label><input class="txt" id="ldHours" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
         <button class="btn" type="submit">Save changes</button>
         <button class="btn danger" type="button" id="ldDelete">Delete lecture</button>
       </form>
@@ -549,7 +564,27 @@ button{cursor:pointer}
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="scrim" id="shAdd" hidden>
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle" id="addForm">
+    <h2 id="addTitle">New lecture</h2>
+    <div class="field"><label for="aBlock">Block</label><div class="sel"><select id="aBlock" required></select></div></div>
+    <div class="row2">
+      <div class="field"><label for="aSubject">Subject</label><div class="sel"><select id="aSubject"></select></div></div>
+      <div class="field"><label for="aTitle">Title</label><input class="txt" id="aTitle" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="aDate">Date</label><input class="txt" id="aDate" type="date" dir="ltr" lang="en" required></div>
+      <div class="field"><label for="aTime">Time</label><input class="txt" id="aTime" type="time" dir="ltr" lang="en"></div>
+    </div>
+    <div class="field"><label for="aHours">Counts as (hours)</label><input class="txt" id="aHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="1"></div>
+    <div class="btns">
+      <button class="btn primary" type="submit">Save</button>
+      <button class="btn" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -756,8 +791,7 @@ button{cursor:pointer}
     fillSubjectSelect($('tSubject'), d.subject, true);
     if(document.activeElement !== $('tTitle')) $('tTitle').value = d.title || '';
     $('tDate').value = d.date;
-    $('hVal').textContent = fmtH(l ? (l.hours||1) : (d.hours||1));
-    const dd = dObj(d.date); $('tHijri').textContent = fmtLong.format(dd) + ' · ' + fmtHij.format(dd);
+    renderUpNext(l);
 
     const st = $('tStatus'), sp = st.querySelector('span');
     const clsTxt = cls ? cls.name + ' · ' : '';
@@ -768,10 +802,6 @@ button{cursor:pointer}
 
     const dn = $('doneBtn'); dn.setAttribute('aria-pressed', l && l.done ? 'true':'false'); dn.querySelector('span').textContent = l && l.done ? 'Done' : 'Done';
 
-    const anyDone = S.lectures.some(x=>x.done);
-    const days = S.lastBackup ? (Date.now() - S.lastBackup) / 864e5 : Infinity;
-    $('backupNote').hidden = !(anyDone && days > 7);
-    $('backupNoteText').textContent = S.lastBackup ? 'Last backup was ' + Math.floor(days) + ' days ago.' : 'You haven’t backed up yet.';
 
     const studs = curStudents();
     $('nT').textContent = studs.length;
@@ -836,28 +866,53 @@ button{cursor:pointer}
   $('tTitle').addEventListener('input', e=>{ clearTimeout(titleT); const v = e.target.value; titleT = setTimeout(()=>{ setDraft('title', v.trim()); renderTake(); }, 400); });
   $('tTitle').addEventListener('change', e=>{ clearTimeout(titleT); setDraft('title', e.target.value.trim()); renderTake(); });
   $('tDate').addEventListener('change', e=>{ setDraft('date', e.target.value || todayStr()); renderTake(); });
-  function stepHours(delta){
-    const l = current(); const cur = l ? (l.hours||1) : (S.draft.hours||1);
-    setDraft('hours', Math.max(0.5, Math.min(8, cur + delta))); renderTake();
+  // up next: the lecture happening now or next today, else the next one coming
+  function toMin(t){ const [h,m] = (t||'00:00').split(':').map(Number); return h*60 + (m||0); }
+  function upNextLecture(){
+    const t = todayStr(), nowM = new Date().getHours()*60 + new Date().getMinutes();
+    const ok = l => !l.done && blockById(l.blockId);
+    const byTime = (a,b)=>(a.time||'99').localeCompare(b.time||'99');
+    const todays = S.lectures.filter(l=>l.date===t && ok(l)).sort(byTime);
+    if(todays.length){ const started = todays.filter(l=>toMin(l.time) <= nowM + 30); return {l: started.length ? started[started.length-1] : todays[0], today:true}; }
+    const next = S.lectures.filter(l=>l.date>t && ok(l)).sort((a,b)=>a.date.localeCompare(b.date) || byTime(a,b))[0];
+    return next ? {l:next, today:false} : null;
   }
-  $('hMinus').onclick = ()=>stepHours(-0.5);
-  $('hPlus').onclick = ()=>stepHours(0.5);
+  function renderUpNext(cur){
+    const u = upNextLecture(), box = $('upNext');
+    if(!u || (cur && cur.id === u.l.id)){ box.hidden = true; return; }
+    const blk = blockById(u.l.blockId);
+    box.hidden = false; box.style.borderLeftColor = blk ? blk.color : 'var(--accent)';
+    $('unLbl').textContent = (u.today ? 'Up next · today' : 'Next · ' + fmtShort.format(dObj(u.l.date))) + (u.l.time ? ' · ' + u.l.time : '');
+    $('unTitle').textContent = u.l.title || u.l.subject || 'Lecture';
+    $('unSub').textContent = [blk && blk.name, u.l.title ? u.l.subject : ''].filter(Boolean).join(' · ');
+    $('unBadge').textContent = u.today ? 'Take attend' : 'Open';
+    box.onclick = ()=>openLecture(u.l);
+  }
   $('tSearch').addEventListener('input', e=>{ query = e.target.value; renderTake(); });
+  // snapshot for Undo
+  function snap(){
+    const l = current();
+    return l ? {existed:true, l, marks:JSON.parse(JSON.stringify(l.marks)), done:l.done, draft:Object.assign({}, S.draft)} : {existed:false, draft:Object.assign({}, S.draft)};
+  }
+  function restore(sn){
+    if(sn.existed){ sn.l.marks = sn.marks; sn.l.done = sn.done; if(!S.lectures.includes(sn.l)) S.lectures.push(sn.l); }
+    else { const l = current(); if(l && !l.scheduled) S.lectures = S.lectures.filter(x=>x!==l); else if(l){ l.marks = {}; l.done = false; } }
+    S.draft = sn.draft; save(); renderAll();
+  }
   $('allBtn').onclick = ()=>{
     if(!S.draft.blockId){ openBlock(null); return; }
     const studs = curStudents(); if(!studs.length) return;
+    const sn = snap();
     const l = ensureLecture();
     studs.forEach(s=>{ if(!l.marks[s.id]) l.marks[s.id] = true; });
-    save(); renderTake();
+    save(); renderTake(); toast('Everyone marked present', ()=>restore(sn));
   };
-  let clearArmed = 0;
   $('clearBtn').onclick = ()=>{
-    const b = $('clearBtn');
-    if(Date.now() - clearArmed > 3000){ clearArmed = Date.now(); b.textContent='Tap again to clear'; setTimeout(()=>{ b.textContent='Clear'; },3000); return; }
-    clearArmed = 0; b.textContent='Clear';
     const l = current();
-    if(l){ l.marks = {}; l.done = false; dropIfEmpty(l); }
-    save(); renderTake(); toast('Attendance cleared');
+    if(!l || (!hasMarks(l) && !l.done)) return;
+    const sn = snap();
+    l.marks = {}; l.done = false; dropIfEmpty(l);
+    save(); renderTake(); toast('Attendance cleared', ()=>restore(sn));
   };
   $('doneBtn').onclick = ()=>{
     if(!S.draft.blockId){ openBlock(null); return; }
@@ -933,12 +988,24 @@ button{cursor:pointer}
   $('calNext').onclick = ()=>{ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 1); renderCal(); };
   $('calToday').onclick = ()=>{ calSel = todayStr(); const t = dObj(calSel); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); renderCal(); };
   $('calAdd').onclick = ()=>{
-    S.draft = {blockId:S.draft.blockId || (S.blocks[0]&&S.blocks[0].id) || null, subject:'', title:'', date:calSel, hours:1, lectureId:null};
-    save(); showTab('Take'); window.scrollTo(0,0); toast('Pick the subject and write the title');
+    if(!S.blocks.length){ openBlock(null); return; }
+    const cb = currentBlock(calSel);
+    fillBlockSelect($('aBlock'), (cb && cb.id) || S.draft.blockId, false);
+    fillSubjectSelect($('aSubject'), '', false);
+    $('aTitle').value = ''; $('aDate').value = calSel; $('aTime').value = ''; $('aHours').value = 1;
+    openSheet('shAdd');
   };
+  $('addForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const blockId = $('aBlock').value; if(!blockById(blockId)) return;
+    const l = {id:uid(), blockId, subject:$('aSubject').value, title:$('aTitle').value.trim(), date:$('aDate').value || calSel, time:$('aTime').value || '', hours:Math.max(0.5, +$('aHours').value || 1), marks:{}, done:false, scheduled:true};
+    S.lectures.push(l); save();
+    calSel = l.date; const t = dObj(calSel); calMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+    closeSheets(); renderAll(); renderCal(); toast('Lecture added');
+  });
 
   // ---------- RECORDS ----------
-  let recView = 'stu', recSort = 'name', recQuery = '', recFilter = 'all', recBlock = null;
+  let recView = 'stu', recSort = 'name', recQuery = '', recFilter = 'all', recBlock = null, recLevel = 'all';
   function renderRec(){
     if(!blockById(recBlock)) recBlock = S.draft.blockId || (S.blocks[0] && S.blocks[0].id);
     fillBlockSelect($('rBlock'), recBlock, false);
@@ -958,7 +1025,14 @@ button{cursor:pointer}
     $('recStu').hidden = recView!=='stu'; $('recLec').hidden = recView!=='lec';
     if(recView==='stu'){
       const studs = studentsOf(b), st = stats(recBlock);
+      const nOver = studs.filter(s=>level(st[s.id].abs, allowed)==='over').length, nWarn = studs.filter(s=>level(st[s.id].abs, allowed)==='warn').length;
+      const al = $('rAlerts'); al.textContent = '';
+      if(nOver){ const c = document.createElement('button'); c.type='button'; c.className='chip over'; c.textContent = nOver + ' over the limit'; c.setAttribute('aria-pressed', recLevel==='over'); c.onclick = ()=>{ recLevel = recLevel==='over' ? 'all' : 'over'; renderRec(); }; al.appendChild(c); }
+      if(nWarn){ const c = document.createElement('button'); c.type='button'; c.className='chip warn'; c.textContent = nWarn + ' close to it'; c.setAttribute('aria-pressed', recLevel==='warn'); c.onclick = ()=>{ recLevel = recLevel==='warn' ? 'all' : 'warn'; renderRec(); }; al.appendChild(c); }
+      if((recLevel==='over' && !nOver) || (recLevel==='warn' && !nWarn)) recLevel = 'all';
+      al.hidden = !nOver && !nWarn;
       let items = searchIn(studs, recQuery);
+      if(recLevel !== 'all') items = items.filter(x=>level(st[x.s.id].abs, allowed)===recLevel);
       if(recSort==='abs') items.sort((x,y)=>st[y.s.id].abs - st[x.s.id].abs || st[y.s.id].late - st[x.s.id].late || x.i - y.i);
       const list = $('rStuList'); list.textContent='';
       if(!studs.length){ list.appendChild(emptyLi('No students in this block’s class.', 'Open classes', ()=>openSettings('class'))); return; }
@@ -986,7 +1060,8 @@ button{cursor:pointer}
       lecs.forEach(l=>list.appendChild(lecItem(l, 'date', ()=>openLectureSheet(l))));
     }
   }
-  $('rBlock').addEventListener('change', e=>{ recBlock = e.target.value; renderRec(); });
+  $('rBlock').addEventListener('change', e=>{ recBlock = e.target.value; recLevel = 'all'; renderRec(); });
+  $('rReport').onclick = ()=>shareBlockPdf(recBlock, $('rReport'));
   $('segStu').onclick = ()=>{ recView='stu'; renderRec(); };
   $('segLec').onclick = ()=>{ recView='lec'; renderRec(); };
   document.querySelectorAll('[data-lf]').forEach(x=>x.onclick = ()=>{ recFilter = x.dataset.lf; renderRec(); });
@@ -1032,13 +1107,13 @@ button{cursor:pointer}
       li.append(n, w, st); ul.appendChild(li);
     });
     fillSubjectSelect($('ldSubject'), l.subject, false);
-    $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldHours').value = l.hours || 1;
+    $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldTime').value = l.time || ''; $('ldHours').value = l.hours || 1;
     openSheet('shLecture');
   }
   $('ldForm').addEventListener('submit', e=>{
     e.preventDefault();
     const l = S.lectures.find(x=>x.id===ldId); if(!l) return;
-    l.subject = $('ldSubject').value; l.title = $('ldName').value.trim(); l.date = $('ldDate').value || l.date; l.hours = Math.max(0.5, +$('ldHours').value || 1);
+    l.subject = $('ldSubject').value; l.title = $('ldName').value.trim(); l.date = $('ldDate').value || l.date; l.time = $('ldTime').value || ''; l.hours = Math.max(0.5, +$('ldHours').value || 1);
     save(); closeSheets(); renderAll(); toast('Saved');
   });
   $('ldOpen').onclick = ()=>{ const l = S.lectures.find(x=>x.id===ldId); if(l) openLecture(l); };
@@ -1063,6 +1138,13 @@ button{cursor:pointer}
     const s = document.createElement('small'); s.textContent = small;
     it.append(t,s); it.onclick = onClick; return it;
   }
+  let blkArm = {id:null, t:0};
+  function deleteBlock(id){
+    S.blocks = S.blocks.filter(b=>b.id!==id);
+    S.lectures = S.lectures.filter(l=>l.blockId!==id);
+    if(S.draft.blockId === id){ const cb = currentBlock(); S.draft.blockId = cb ? cb.id : (S.blocks[0] ? S.blocks[0].id : null); S.draft.lectureId = null; }
+    save(); renderAll(); toast('Block deleted');
+  }
   function renderSettings(){
     document.querySelectorAll('#setSeg [data-sec]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sec===setSec));
     document.querySelectorAll('[data-secbody]').forEach(x=>x.hidden = x.dataset.secbody!==setSec);
@@ -1075,7 +1157,24 @@ button{cursor:pointer}
     sortedBlocks().forEach(b=>{ const a = allowedFor(b);
       const when = b.start ? fmtDM(b.start) + '–' + fmtDM(b.end) : 'no dates';
       const now = b.start && b.end && b.start<=tdy && tdy<=b.end ? ' · now' : '';
-      box.appendChild(itemBtn(b.name, [when + now, b.hours ? b.hours + 'h' : 'hours not set', a!=null ? fmtH(a) + ' allowed' : ''].filter(Boolean).join(' · '), ()=>openBlock(b), b.color)); });
+      const row = document.createElement('div'); row.className='blk-row';
+      const dot = document.createElement('i'); dot.className='dot'; dot.style.background = b.color; dot.style.marginRight='0';
+      const bi = document.createElement('span'); bi.className='bi';
+      const nm = document.createElement('b'); nm.textContent = b.name;
+      const sm = document.createElement('small'); sm.textContent = [when + now, b.hours ? b.hours + 'h' : 'hours not set', a!=null ? fmtH(a) + ' allowed' : ''].filter(Boolean).join(' · ');
+      bi.append(nm, sm);
+      const ed = document.createElement('button'); ed.type='button'; ed.className='iconbtn'; ed.setAttribute('aria-label','Edit ' + b.name); ed.textContent = '✏️'; ed.onclick = ()=>openBlock(b);
+      const del = document.createElement('button'); del.type='button'; del.className='iconbtn danger'; del.setAttribute('aria-label','Delete ' + b.name);
+      const armed = blkArm.id===b.id && Date.now()-blkArm.t < 4000;
+      del.textContent = armed ? 'Delete?' : '🗑️'; if(armed) del.classList.add('armed');
+      del.onclick = ()=>{
+        if(blkArm.id===b.id && Date.now()-blkArm.t < 4000){ blkArm = {id:null,t:0}; deleteBlock(b.id); renderSettings(); return; }
+        blkArm = {id:b.id, t:Date.now()};
+        const n = S.lectures.filter(l=>l.blockId===b.id && (l.done || hasMarks(l))).length;
+        toast(n ? 'Tap again to delete ' + b.name + ' and ' + n + ' lectures with attendance' : 'Tap again to delete ' + b.name);
+        renderSettings(); setTimeout(()=>{ if(blkArm.id===b.id){ blkArm = {id:null,t:0}; if(!$('shSettings').hidden) renderSettings(); } }, 4000);
+      };
+      row.append(dot, bi, ed, del); box.appendChild(row); });
     const sb = $('setSubjects'); sb.textContent='';
     S.subjects.forEach(name=>{
       const sp = document.createElement('span'); sp.append(document.createTextNode(name));
@@ -1195,10 +1294,7 @@ button{cursor:pointer}
   $('bDelete').onclick = ()=>{
     const n = S.lectures.filter(l=>l.blockId===blkId && l.done).length;
     if(Date.now() - blkDelArmed > 4000){ blkDelArmed = Date.now(); $('bDelete').textContent = n ? 'Tap again: deletes ' + n + ' done lectures too' : 'Tap again to delete'; return; }
-    S.blocks = S.blocks.filter(b=>b.id!==blkId);
-    S.lectures = S.lectures.filter(l=>l.blockId!==blkId);
-    if(S.draft.blockId === blkId){ S.draft.blockId = S.blocks[0] ? S.blocks[0].id : null; S.draft.lectureId = null; }
-    save(); renderAll(); subClose(); toast('Block deleted');
+    deleteBlock(blkId); subClose();
   };
 
   // subject quick-add from Take
@@ -1226,7 +1322,6 @@ button{cursor:pointer}
     catch(err){ toast('Couldn’t make the backup. Try again.'); }
   }
   $('setBackup').onclick = backup;
-  $('backupNoteBtn').onclick = backup;
 
   let pending = null;
   $('setImportFile').addEventListener('change', e=>{
@@ -1301,6 +1396,9 @@ button{cursor:pointer}
       if(b){ Object.assign(b, {name:rb.name, start:rb.start||null, end:rb.end||null, hours:rb.hours, pct:rb.pct, allowed:rb.allowed, color:rb.color||b.color}); }
       else { S.blocks.push({id:rb.id, name:rb.name, start:rb.start||null, end:rb.end||null, hours:rb.hours, pct:rb.pct, allowed:rb.allowed, color:rb.color||PALETTE[S.blocks.length % PALETTE.length], classId: S.classes[0] ? S.classes[0].id : null}); }
     });
+    const remoteBlocks = new Set(R.blocks.map(b=>b.id));
+    // blocks taken out of the shared file go away here too, unless attendance was taken in them
+    (S.sync.blocks||[]).forEach(id=>{ if(!remoteBlocks.has(id) && !S.lectures.some(l=>l.blockId===id && (l.done || hasMarks(l)))){ S.blocks = S.blocks.filter(b=>b.id!==id); S.lectures = S.lectures.filter(l=>l.blockId!==id); if(S.draft.blockId===id) S.draft.blockId = null; } });
     const remoteIds = new Set();
     (R.lectures||[]).forEach(rl=>{
       remoteIds.add(rl.id);
@@ -1311,7 +1409,7 @@ button{cursor:pointer}
     });
     // lectures removed from the shared file go away here too, unless attendance was taken on them
     (S.sync.ids||[]).forEach(id=>{ if(!remoteIds.has(id)){ const l = S.lectures.find(x=>x.id===id); if(l && !hasMarks(l) && !l.done) S.lectures = S.lectures.filter(x=>x!==l); } });
-    S.sync = {updated:R.updated||'', ids:[...remoteIds], checked:Date.now()};
+    S.sync = {updated:R.updated||'', ids:[...remoteIds], blocks:[...remoteBlocks], checked:Date.now()};
     if(!S.draft.blockId && S.blocks[0]) S.draft.blockId = S.blocks[0].id;
     return true;
   }
@@ -1331,7 +1429,7 @@ button{cursor:pointer}
     const file = new File([JSON.stringify(F, null, 1)], 'blocks.json', {type:'application/json'});
     try{
       if(await shareFile(file, 'blocks.json downloaded')){
-        S.sync = {updated:F.updated, ids:F.lectures.map(l=>l.id), checked:Date.now()};
+        S.sync = {updated:F.updated, ids:F.lectures.map(l=>l.id), blocks:F.blocks.map(b=>b.id), checked:Date.now()};
         save(); renderSettings(); toast('Save blocks.json, then upload it to GitHub');
       }
     }catch(e){ toast('Couldn’t make the file. Try again.'); }
@@ -1359,7 +1457,11 @@ button{cursor:pointer}
   function renderAll(){ renderTake(); if(tab==='Cal') renderCal(); if(tab==='Rec') renderRec(); }
 
   let toastT;
-  function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, 2600); }
+  function toast(msg, undo){
+    const t=$('toast'), u=$('toastUndo');
+    $('toastTxt').textContent = msg; u.hidden = !undo; u.onclick = undo ? ()=>{ t.hidden = true; undo(); } : null;
+    t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, undo ? 5000 : 2600);
+  }
 
   // ---------- PDF (white sheet: present green, absent red) ----------
   const PF = '"IBM Plex Sans",Helvetica,Arial,sans-serif';
@@ -1424,7 +1526,8 @@ button{cursor:pointer}
           const v = r[c.key];
           if(c.kind==='status'){ statusMark(x, v, xs[k]+30, iy, by); return; }
           if(c.kind==='ar'){ x.save(); x.direction='rtl'; x.textAlign='right'; x.fillStyle=C.ink; x.font='500 22px '+AF; x.fillText(fit(x, v||'', xs[k+1]-xs[k]-28), xs[k+1]-14, by); x.restore(); return; }
-          x.fillStyle = c.muted ? C.muted : C.ink; x.font = (c.muted ? '400 ' : '500 ') + '20px '+PF;
+          x.fillStyle = c.kind==='abs' ? (r.lv==='over' ? C.absent : r.lv==='warn' ? C.late : C.ink) : (c.muted ? C.muted : C.ink);
+          x.font = (c.muted ? '400 ' : c.kind==='abs' ? '700 ' : '500 ') + '20px '+PF;
           x.textAlign = c.align==='center' ? 'center' : 'left';
           const px = c.align==='center' ? (xs[k]+xs[k+1])/2 : xs[k]+14;
           x.fillText(fit(x, v==null ? '' : v, xs[k+1]-xs[k]-24), px, by);
@@ -1457,7 +1560,7 @@ button{cursor:pointer}
   const safe = s => (s||'').replace(/[\/\\:*?"<>|]+/g,'-').trim();
   function lecturePages(l){
     const blk = blockById(l.blockId), cls = classOf(blk), studs = studentsOf(blk), d = dObj(l.date);
-    const rows = studs.map((s,i)=>({n:String(i+1), sid:s.sid||'', name:s.name, st: l.marks[s.id]==='late' ? 'late' : l.marks[s.id] ? 'present' : (l.done ? 'absent' : 'none')}));
+    const rows = studs.map((s,i)=>({n:String(i+1), sid:s.sid||'', name:s.name, st: l.marks[s.id]==='late' ? 'late' : l.marks[s.id] ? 'present' : 'absent'}));
     const hasSid = rows.some(r=>r.sid);
     const cols = [{key:'n',label:'#',w:7,align:'center',muted:true}];
     if(hasSid) cols.push({key:'sid',label:'Student ID',w:17,align:'center'});
@@ -1515,6 +1618,35 @@ button{cursor:pointer}
   }
 
   newDay();
+  async function shareBlockPdf(blockId, btn){
+    const b = blockById(blockId); if(!b) return;
+    if(!window.jspdf){ toast('The PDF tool didn’t load. Check your connection and reopen the app.'); return; }
+    const studs = studentsOf(b); if(!studs.length){ toast('This block’s class has no students'); return; }
+    const cls = classOf(b), allowed = allowedFor(b), st = stats(blockId);
+    const done = S.lectures.filter(l=>l.blockId===blockId && l.done), hrs = done.reduce((a,l)=>a+(+l.hours||1),0);
+    const rows = studs.map((s,i)=>{ const o = st[s.id]; return {n:String(i+1), sid:s.sid||'', name:s.name, pres:String(o.pres), late:String(o.late), abs: fmtH(o.abs) + (allowed!=null ? ' / ' + fmtH(allowed) : ''), lv: level(o.abs, allowed)}; });
+    const hasSid = rows.some(r=>r.sid);
+    const cols = [{key:'n',label:'#',w:6,align:'center',muted:true}];
+    if(hasSid) cols.push({key:'sid',label:'Student ID',w:15,align:'center'});
+    cols.push({key:'name',label:'Name',w:hasSid?40:55,kind:'ar'},{key:'pres',label:'Present',w:12,align:'center'},{key:'late',label:'Late',w:10,align:'center'},{key:'abs',label:'Absent',w:17,align:'center',kind:'abs'});
+    const nOver = rows.filter(r=>r.lv==='over').length;
+    const now = new Date();
+    const old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing PDF…';
+    try{
+      const blob = await toPdf(()=>drawSheet({
+        title:'Block Attendance Report', dateLine1: fmtLong.format(now), dateLine2: fmtHij.format(now),
+        cells:[['CLASS', cls ? cls.name : '—', 12], ['BLOCK', b.name, 30], ['DATES', b.start ? fmtDM(b.start) + ' – ' + fmtDM(b.end) : '—', 30], ['LECTURES DONE', done.length + ' (' + fmtH(hrs) + ')', 28]],
+        subline: (allowed!=null ? 'Allowed absence: ' + fmtH(allowed) + (b.hours ? ' (' + (b.pct!=null ? b.pct + '% of ' : 'of ') + b.hours + 'h)' : '') : 'Allowed absence not set') + '   ·   Over the limit: ' + nOver,
+        cols, rows, contTitle:'Block Report — ' + [cls && cls.name, b.name].filter(Boolean).join(' · '),
+        footer:[cls && cls.name, b.name, 'Report ' + todayStr()].filter(Boolean).join(' · ')
+      }), 'Block report ' + b.name);
+      const name = ['Block report', cls && safe(cls.name), safe(b.name), todayStr()].filter(Boolean).join(' - ') + '.pdf';
+      await shareFile(new File([blob], name, {type:'application/pdf'}), 'PDF downloaded');
+    }catch(e){ toast('Couldn’t create the PDF. Try again.'); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   showTab('Take');
   if(location.protocol !== 'file:') checkBlocks(false);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ const before = S.draft.date; newDay(); if(before !== S.draft.date) renderAll(); } if(document.visibilityState==='visible' && location.protocol !== 'file:' && (!S.sync.checked || Date.now()-S.sync.checked > 6e4)) checkBlocks(false); });
