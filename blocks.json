@@ -1,7 +1,7 @@
 {
  "app": "attendance-pro-blocks",
  "v": 1,
- "updated": "2026-12-31T01:50:00.000Z",
+ "updated": "2026-12-31T01:55:00.000Z",
  "subjects": [
   "Anatomy",
   "Physiology",
@@ -125,8 +125,8 @@
   {
    "id": "blk-fpcs",
    "name": "Family Physician in the Community Setting",
-   "start": null,
-   "end": null,
+   "start": "2027-03-14",
+   "end": "2027-05-06",
    "hours": null,
    "pct": 20,
    "allowed": null,
