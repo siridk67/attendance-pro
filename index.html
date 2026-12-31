@@ -15,10 +15,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
-/* Layout: phone app with three bottom tabs (Take, Calendar, Records); settings open as a full sheet */
+/* Layout: phone app, three bottom tabs (Take, Calendar, Records); settings is a sheet split into sections */
 :root{
   --bg:#F3F5F9; --surface:#FFFFFF; --ink:#141B2B; --muted:#5C6577; --line:#DAE0EA;
-  --accent:#1F5FBF; --accent-ink:#FFFFFF; --accent-soft:#E3ECFA;
+  --accent:#1F5FBF; --accent-ink:#FFFFFF;
+  --accent-soft:color-mix(in srgb, var(--accent) 13%, var(--surface));
+  --ok:#15803D; --ok-soft:#DDF3E4;
   --late:#B86E00; --late-soft:#FBEFD9;
   --absent:#B0432E; --absent-soft:#F6E5E0;
   --shadow:0 1px 2px rgba(20,27,43,.06),0 6px 20px rgba(20,27,43,.06);
@@ -26,17 +28,18 @@
   --f-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
   --f-display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
   --tabbar:64px;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0D1117; --surface:#161C26; --ink:#E6EBF3; --muted:#95A0B3; --line:#29313F;
-  --accent:#6EA4FF; --accent-ink:#071631; --accent-soft:#18294A;
-  --late:#F0A93B; --late-soft:#3A2C12;
-  --absent:#E37A62; --absent-soft:#3A221C; --shadow:none; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0D1117; --surface:#161C26; --ink:#E6EBF3; --muted:#95A0B3; --line:#29313F;
-  --accent:#6EA4FF; --accent-ink:#071631; --accent-soft:#18294A;
-  --late:#F0A93B; --late-soft:#3A2C12;
-  --absent:#E37A62; --absent-soft:#3A221C; --shadow:none; color-scheme:dark}
+:root[data-theme="navy"]{
+  --bg:#0B1324; --surface:#13203A; --ink:#E6EBF3; --muted:#93A3C0; --line:#243557;
+  --ok:#4ADE80; --ok-soft:#123B2A; --late:#F0A93B; --late-soft:#3A2C12; --absent:#F08A73; --absent-soft:#3D2420;
+  --shadow:none; color-scheme:dark;
+}
+:root[data-theme="black"]{
+  --bg:#000000; --surface:#0F0F11; --ink:#F2F2F4; --muted:#9A9AA2; --line:#26262B;
+  --ok:#4ADE80; --ok-soft:#0F2E1E; --late:#F0A93B; --late-soft:#2E2410; --absent:#F08A73; --absent-soft:#33191A;
+  --shadow:none; color-scheme:dark;
+}
 
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px)}
@@ -49,9 +52,10 @@ button{cursor:pointer}
 
 .wrap{max-width:560px;margin:0 auto;padding-inline:16px;padding-block:14px calc(var(--tabbar) + 100px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-family:var(--f-display);font-weight:700;font-size:22px;color:var(--accent);margin:0}
+.brand{font-family:var(--f-display);font-weight:700;font-size:22px;color:var(--accent);margin:0;line-height:1.2}
 .brand small{font-size:13px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:3px}
-.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.today-ar{font-family:var(--f-ar);font-size:15px;color:var(--muted);margin:2px 0 0;direction:rtl;text-align:left}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .meta{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -71,16 +75,23 @@ button{cursor:pointer}
 .step button{border:0;background:transparent;width:34px;height:40px;font-size:18px}
 .step b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block}
-.status.on i{background:var(--accent)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block;flex:none}
+.status.prog i{background:var(--late)}
+.status.ok i{background:var(--ok)}
+.status.ok{color:var(--ok);font-weight:600}
 
 .tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .t{padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .t b{display:block;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .t small{color:var(--muted);font-size:13px}
-.t.p b{color:var(--accent)} .t.a b{color:var(--absent)} .t.l b{color:var(--late)}
-.bar-track{display:flex;height:6px;border-radius:6px;background:var(--absent-soft);overflow:hidden}
-.bar-fill{height:100%;background:var(--accent);transition:width .25s ease}
+button.t{text-align:left;width:100%;cursor:pointer}
+button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tally .t[data-f="all"][aria-pressed="true"]{border-color:var(--line);box-shadow:none}
+.filter-note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin:-4px 2px}
+.filter-note button{border:0;background:transparent;color:var(--accent);font-weight:600}
+.t.p b{color:var(--ok)} .t.a b{color:var(--absent)} .t.l b{color:var(--late)} .t.n b{color:var(--muted)}
+.bar-track{display:flex;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar-fill{height:100%;background:var(--ok);transition:width .25s ease}
 .bar-late{height:100%;background:var(--late);transition:width .25s ease}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-4px 2px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -88,6 +99,7 @@ button{cursor:pointer}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;min-height:38px}
 .chip.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chip:active{transform:scale(.97)}
 .note{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--late-soft);font-size:14px}
 .note button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 14px;font-weight:500}
@@ -100,17 +112,15 @@ button{cursor:pointer}
 .row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:12px 16px;min-height:58px;border-bottom:1px solid var(--line)}
 .list li:last-child .row{border-bottom:0}
 .num{width:26px;flex:none;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
-.nm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.nm-t{font-family:var(--f-ar);font-size:17px;font-weight:500;overflow-wrap:anywhere}
-.sub{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px}
+.nm-t{font-family:var(--f-ar);font-size:17px;font-weight:500;overflow-wrap:anywhere;text-align:left}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .pill{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--bg);color:var(--muted)}
-.pill.warn{background:var(--late-soft);color:var(--late)}
-.pill.over{background:var(--absent-soft);color:var(--absent)}
 .pill.late{background:var(--late-soft);color:var(--late)}
 .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}
 .ck svg{opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
 .ck .i-late{display:none}
-.row[data-st="present"] .ck,.row[data-st="late"] .ck{background:var(--accent);border-color:var(--accent)}
+.row[data-st="present"] .ck{background:var(--ok);border-color:var(--ok)}
 .row[data-st="present"] .ck svg,.row[data-st="late"] .ck svg{opacity:1;transform:scale(1)}
 .row[data-st="late"] .ck{background:var(--late);border-color:var(--late)}
 .row[data-st="late"] .ck .i-ok{display:none}
@@ -121,6 +131,16 @@ button{cursor:pointer}
 .row:active .ck{transform:scale(.9)}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
 .empty button{margin-top:10px}
+
+/* meters */
+.meter{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:8px;background:var(--ok);transition:width .3s ease}
+.meter.warn i{background:var(--late)}
+.meter.over i{background:var(--absent)}
+.meter.big{height:12px}
+.mtxt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mtxt b{font-weight:600;color:var(--ink)}
+.mtxt.warn b{color:var(--late)} .mtxt.over b{color:var(--absent)}
 
 /* calendar */
 .cal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 4px}
@@ -139,47 +159,53 @@ button{cursor:pointer}
 .lec{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
 .list li:last-child .lec{border-bottom:0}
 .lec .stripe{width:4px;align-self:stretch;border-radius:4px;flex:none}
-.lec .tm{width:48px;flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lec .tm{width:48px;flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
 .lec .bd{flex:1;min-width:0}
 .lec .bd b{display:block;font-weight:600;overflow-wrap:anywhere}
 .lec .bd span{font-size:13px;color:var(--muted)}
-.done{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.todo{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}
+.badge.todo{background:var(--accent-soft);color:var(--accent)}
+.badge.prog{background:var(--late-soft);color:var(--late)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
 .day-title{font-family:var(--f-display);font-size:17px;font-weight:700;margin:4px 2px 0}
 
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:transparent;border-radius:9px;padding:8px;font-weight:500;color:var(--muted)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 4px;font-weight:500;color:var(--muted);font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.sumline{font-size:13px;color:var(--muted)}
+.sumcard{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.sumcard p{margin:0;font-size:13px;color:var(--muted)}
 
 /* bottom bars */
 .share-bar{position:fixed;inset-inline:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:10px 16px;background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:4}
-.share-bar .in{max-width:560px;margin:0 auto}
-.share{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;min-height:54px}
+.share-bar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px}
+.share,.donebtn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;font-weight:700;font-size:16px;min-height:54px;padding:0 18px}
+.share{background:var(--accent);color:var(--accent-ink)}
 .share[disabled]{opacity:.6}
+.donebtn{background:var(--surface);border:2px solid var(--line);color:var(--ink)}
+.donebtn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .tabbar{position:fixed;inset-inline:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 .tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--tabbar)}
 .tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--muted)}
 .tab[aria-current="page"]{color:var(--accent)}
 
 /* sheets */
-.scrim{position:fixed;inset:0;background:rgba(8,14,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.scrim{position:fixed;inset:0;background:rgba(8,14,12,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{width:100%;max-width:560px;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:up .22s ease}
-.sheet.full{max-height:calc(100vh - 30px);min-height:70vh}
+.sheet.full{max-height:calc(100vh - 30px);min-height:75vh}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 .sheet h2{font-family:var(--f-display);font-weight:700;font-size:20px;margin:0}
-.sheet h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 0}
+.sheet h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 0}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;color:var(--muted);font-weight:500}
-.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;width:100%;min-height:240px;resize:vertical;line-height:1.7;font-family:var(--f-ar);direction:rtl}
+.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;width:100%;min-height:220px;resize:vertical;line-height:1.7;font-family:var(--f-ar);direction:rtl}
 .hint{font-size:13px;color:var(--muted);margin:0}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:500;padding:0 14px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .btn.danger{color:var(--absent);border-color:var(--absent-soft);background:var(--absent-soft)}
 .item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
-.item small{color:var(--muted)}
+.item small{color:var(--muted);text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
 .chips button{border:0;background:transparent;width:24px;height:24px;border-radius:50%;color:var(--muted);font-size:16px;line-height:1}
@@ -187,8 +213,19 @@ button{cursor:pointer}
 .inline .txt{flex:1;min-width:0}
 .calc{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--ink)}
 .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hist li{display:flex;gap:10px;font-size:14px;padding:8px 12px;border-radius:12px;background:var(--bg)}
+.hist li{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:8px 12px;border-radius:12px;background:var(--bg)}
 .hist li b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist li .who{flex:1;min-width:0;font-family:var(--f-ar);overflow-wrap:anywhere}
+.st-p{color:var(--ok);font-weight:600} .st-a{color:var(--absent);font-weight:600} .st-l{color:var(--late);font-weight:600}
+.minitally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.set-sec{display:flex;flex-direction:column;gap:10px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.theme-opt{border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px;background:var(--bg);text-align:left}
+.theme-opt[aria-pressed="true"]{border-color:var(--accent)}
+.theme-opt i{width:28px;height:28px;border-radius:8px;flex:none;border:1px solid rgba(128,128,128,.4)}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + 84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);z-index:20;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -199,10 +236,11 @@ button{cursor:pointer}
 <!-- ============ TAKE ============ -->
 <main class="wrap" id="pageTake">
   <header class="top">
-    <h1 class="brand">Attendance<small>PRO</small></h1>
-    <button class="icon-btn" type="button" data-open-settings aria-label="Settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
+    <div>
+      <h1 class="brand">Attendance<small>PRO</small></h1>
+      <p class="today-ar" id="todayAr"></p>
+    </div>
+    <button class="icon-btn" type="button" data-open-settings aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
   <div class="note" id="backupNote" hidden>
@@ -222,7 +260,7 @@ button{cursor:pointer}
       </div>
       <div>
         <label class="lbl" for="tTitle">Title</label>
-        <input class="txt" id="tTitle" autocomplete="off" placeholder="e.g. L1">
+        <input class="txt" id="tTitle" autocomplete="off" placeholder="Title">
       </div>
     </div>
     <div class="date-row">
@@ -237,13 +275,13 @@ button{cursor:pointer}
   </section>
 
   <section class="tally" aria-live="polite">
-    <div class="t p"><b id="nP">0</b><small>Present</small></div>
-    <div class="t l"><b id="nL">0</b><small>Late</small></div>
-    <div class="t a"><b id="nA">0</b><small>Absent</small></div>
-    <div class="t"><b id="nT">0</b><small>Total</small></div>
+    <button type="button" class="t p" data-f="present" aria-pressed="false"><b id="nP">0</b><small>Present</small></button>
+    <button type="button" class="t l" data-f="late" aria-pressed="false"><b id="nL">0</b><small>Late</small></button>
+    <button type="button" class="t n" id="tA" data-f="rest" aria-pressed="false"><b id="nA">0</b><small id="nALbl">Unmarked</small></button>
+    <button type="button" class="t" data-f="all" aria-pressed="true"><b id="nT">0</b><small>Total</small></button>
   </section>
   <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="fill" style="width:0"></div><div class="bar-late" id="fillL" style="width:0"></div></div>
-  <div class="legend"><span><i style="background:var(--accent)"></i>1 tap: present</span><span><i style="background:var(--late)"></i>2 taps: late</span><span><i style="background:var(--line)"></i>3 taps: absent</span></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>1 tap: present</span><span><i style="background:var(--late)"></i>2 taps: late</span><span><i style="background:var(--line)"></i>3 taps: clear</span></div>
 
   <div class="tools">
     <button class="chip" type="button" id="allBtn">Mark all present</button>
@@ -255,6 +293,7 @@ button{cursor:pointer}
     <input type="search" id="tSearch" placeholder="Search by name or student ID" aria-label="Search students">
   </div>
 
+  <div class="filter-note" id="fNote" hidden><span id="fNoteTxt"></span><button type="button" id="fNoteClr">Show all</button></div>
   <ol class="card list" id="tList"></ol>
 </main>
 
@@ -262,9 +301,7 @@ button{cursor:pointer}
 <main class="wrap" id="pageCal" hidden>
   <header class="top">
     <h1 class="brand">Calendar</h1>
-    <button class="icon-btn" type="button" data-open-settings aria-label="Settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
+    <button class="icon-btn" type="button" data-open-settings aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div class="blk-legend" id="calLegend"></div>
   <section class="card">
@@ -287,15 +324,17 @@ button{cursor:pointer}
 <main class="wrap" id="pageRec" hidden>
   <header class="top">
     <h1 class="brand">Records</h1>
-    <button class="icon-btn" type="button" data-open-settings aria-label="Settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
+    <button class="icon-btn" type="button" data-open-settings aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div class="sel big"><select id="rBlock" aria-label="Block"></select></div>
-  <p class="sumline" id="rSum"></p>
+  <section class="card sumcard" id="rSumCard">
+    <div class="mtxt"><span id="rSumL"></span><b id="rSumR"></b></div>
+    <div class="meter big"><i id="rSumBar" style="width:0"></i></div>
+    <p id="rSumP"></p>
+  </section>
   <div class="seg" role="group" aria-label="Records view">
     <button type="button" id="segStu" aria-pressed="true">Students</button>
-    <button type="button" id="segLec" aria-pressed="false">Lectures</button>
+    <button type="button" id="segLec" aria-pressed="false">Block lectures</button>
   </div>
   <div id="recStu">
     <div class="tools" style="margin-bottom:10px">
@@ -308,12 +347,21 @@ button{cursor:pointer}
     <ol class="card list" id="rStuList"></ol>
   </div>
   <div id="recLec" hidden>
+    <div class="tools" style="margin-bottom:10px">
+      <button class="chip" type="button" data-lf="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-lf="todo" aria-pressed="false">To take</button>
+      <button class="chip" type="button" data-lf="done" aria-pressed="false">Done ✅</button>
+    </div>
     <ol class="card list" id="rLecList"></ol>
   </div>
 </main>
 
 <div class="share-bar" id="shareBar">
   <div class="in">
+    <button class="donebtn" id="doneBtn" type="button" aria-pressed="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <span>Done</span>
+    </button>
     <button class="share" id="shareBtn" type="button">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
       <span>Share PDF</span>
@@ -342,37 +390,77 @@ button{cursor:pointer}
 <div class="scrim" id="shSettings" hidden>
   <div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="sheet-head"><h2 id="setTitle">Settings</h2><button class="chip" type="button" data-close>Done</button></div>
-
-    <h3>Blocks</h3>
-    <div id="setBlocks" style="display:flex;flex-direction:column;gap:8px"></div>
-    <button class="btn" type="button" id="setAddBlock">+ Add block</button>
-
-    <h3>Subjects</h3>
-    <div class="chips" id="setSubjects"></div>
-    <div class="inline"><input class="txt" id="setNewSubject" placeholder="New subject"><button class="btn primary" type="button" id="setAddSubject" style="flex:none">Add</button></div>
-
-    <h3>Students</h3>
-    <button class="item" type="button" id="setStudents"><span>Edit students</span><small id="setStuCount"></small></button>
-
-    <h3>Backup</h3>
-    <p class="hint" id="setBackupInfo"></p>
-    <div class="btns">
-      <button class="btn primary" type="button" id="setBackup">Back up now</button>
-      <label class="btn" for="setImportFile" style="display:flex;align-items:center;justify-content:center">Import file</label>
-      <input type="file" id="setImportFile" accept=".json,application/json" hidden>
+    <div class="seg" role="group" aria-label="Settings section" id="setSeg">
+      <button type="button" data-sec="class" aria-pressed="true">Class</button>
+      <button type="button" data-sec="blocks" aria-pressed="false">Blocks</button>
+      <button type="button" data-sec="subjects" aria-pressed="false">Subjects</button>
+      <button type="button" data-sec="look" aria-pressed="false">Look</button>
+      <button type="button" data-sec="backup" aria-pressed="false">Backup</button>
     </div>
-    <p class="hint">Everything is saved on this phone. A backup is a file you keep in the Files app (iCloud Drive is safest). Deleting the app icon from the Home Screen also deletes its data, so back up first.</p>
+
+    <section class="set-sec" data-secbody="class">
+      <p class="hint">A class is a list of students. Each block belongs to one class.</p>
+      <div id="setClasses" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button class="btn" type="button" id="setAddClass">+ Add class</button>
+    </section>
+
+    <section class="set-sec" data-secbody="blocks" hidden>
+      <p class="hint">Write the block’s total hours and the allowed absence %. The app works out the allowed hours.</p>
+      <div id="setBlocks" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button class="btn" type="button" id="setAddBlock">+ Add block</button>
+    </section>
+
+    <section class="set-sec" data-secbody="subjects" hidden>
+      <div class="chips" id="setSubjects"></div>
+      <div class="inline"><input class="txt" id="setNewSubject" placeholder="New subject"><button class="btn primary" type="button" id="setAddSubject" style="flex:none">Add</button></div>
+    </section>
+
+    <section class="set-sec" data-secbody="look" hidden>
+      <h3>Theme</h3>
+      <div class="themes" id="setThemes"></div>
+      <h3>Color</h3>
+      <div class="swatches" id="setAccents"></div>
+    </section>
+
+    <section class="set-sec" data-secbody="backup" hidden>
+      <p class="hint" id="setBackupInfo"></p>
+      <div class="btns">
+        <button class="btn primary" type="button" id="setBackup">Back up now</button>
+        <label class="btn" for="setImportFile" style="display:flex;align-items:center;justify-content:center">Import file</label>
+        <input type="file" id="setImportFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint">Everything is saved on this phone. A backup is a file you keep in the Files app (iCloud Drive is safest). Deleting the app icon from the Home Screen also deletes its data, so back up first.</p>
+    </section>
   </div>
+</div>
+
+<div class="scrim" id="shClass" hidden>
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="clsTitle" id="clsForm">
+    <h2 id="clsTitle">Class</h2>
+    <div class="field"><label for="cName">Class name</label><input class="txt" id="cName" required></div>
+    <div class="field">
+      <label for="cText">Students, one per line</label>
+      <textarea id="cText" placeholder="Name | Student ID"></textarea>
+      <p class="hint">Write: Name | Student ID. The name alone also works.</p>
+      <label class="chip" for="cFile" style="align-self:flex-start;display:inline-flex;align-items:center;cursor:pointer">Import from a .txt file</label>
+      <input type="file" id="cFile" accept=".txt,.csv,text/plain" hidden>
+    </div>
+    <div class="btns">
+      <button class="btn primary" type="submit">Save</button>
+      <button class="btn" type="button" data-close>Cancel</button>
+    </div>
+    <button class="btn danger" type="button" id="cDelete">Delete class</button>
+  </form>
 </div>
 
 <div class="scrim" id="shBlock" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="blkTitle" id="blkForm">
     <h2 id="blkTitle">Block</h2>
-    <div class="field"><label for="bName">Block name</label><input class="txt" id="bName" required placeholder="e.g. Biostat"></div>
-    <div class="field"><label for="bHours">Total hours</label><input class="txt" id="bHours" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 33"></div>
+    <div class="field"><label for="bName">Block name</label><input class="txt" id="bName" required></div>
+    <div class="field"><label for="bClass">Class</label><div class="sel"><select id="bClass"></select></div></div>
     <div class="row2">
-      <div class="field"><label for="bAllowed">Allowed absence (hours)</label><input class="txt" id="bAllowed" type="number" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 7"></div>
-      <div class="field"><label for="bPct">or allowed %</label><input class="txt" id="bPct" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="e.g. 20"></div>
+      <div class="field"><label for="bHours">Total hours</label><input class="txt" id="bHours" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div class="field"><label for="bPct">Allowed absence %</label><input class="txt" id="bPct" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
     </div>
     <div class="calc" id="bCalc"></div>
     <div class="btns">
@@ -386,26 +474,9 @@ button{cursor:pointer}
 <div class="scrim" id="shSubject" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="subTitle" id="subForm">
     <h2 id="subTitle">New subject</h2>
-    <input class="txt" id="subName" required placeholder="e.g. Neuroanatomy">
+    <input class="txt" id="subName" required placeholder="Subject name">
     <div class="btns">
       <button class="btn primary" type="submit">Add</button>
-      <button class="btn" type="button" data-close>Cancel</button>
-    </div>
-  </form>
-</div>
-
-<div class="scrim" id="shStudents" hidden>
-  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="stuTitle" id="stuForm">
-    <h2 id="stuTitle">Students</h2>
-    <div class="field">
-      <label for="stuText">One student per line</label>
-      <textarea id="stuText" placeholder="Name | Student ID"></textarea>
-      <p class="hint">Write: Name | Student ID. The name alone also works. Anything after a second | is ignored.</p>
-      <label class="chip" for="stuFile" style="align-self:flex-start;display:inline-flex;align-items:center;cursor:pointer">Import from a .txt file</label>
-      <input type="file" id="stuFile" accept=".txt,.csv,text/plain" hidden>
-    </div>
-    <div class="btns">
-      <button class="btn primary" type="submit">Save</button>
       <button class="btn" type="button" data-close>Cancel</button>
     </div>
   </form>
@@ -424,7 +495,15 @@ button{cursor:pointer}
 <div class="scrim" id="shStudent" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sdName">
     <div class="sheet-head"><h2 id="sdName" dir="auto" style="font-family:var(--f-ar)"></h2><button class="chip" type="button" data-close>Close</button></div>
-    <p class="sumline" id="sdSum"></p>
+    <p class="hint" id="sdSub"></p>
+    <div class="mtxt" id="sdMtxt"><span>Absence</span><b id="sdMval"></b></div>
+    <div class="meter big" id="sdMeter"><i style="width:0"></i></div>
+    <div class="minitally">
+      <div class="t p"><b id="sdP">0</b><small>Present</small></div>
+      <div class="t l"><b id="sdL">0</b><small>Late</small></div>
+      <div class="t a"><b id="sdA">0</b><small>Absent</small></div>
+    </div>
+    <button class="btn primary" type="button" id="sdShare">Share student PDF</button>
     <h3>Absent</h3>
     <ul class="hist" id="sdAbs"></ul>
     <h3>Late</h3>
@@ -433,23 +512,36 @@ button{cursor:pointer}
 </div>
 
 <div class="scrim" id="shLecture" hidden>
-  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ldTitle" id="ldForm">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
     <div class="sheet-head"><h2 id="ldTitle">Lecture</h2><button class="chip" type="button" data-close>Close</button></div>
-    <p class="sumline" id="ldSum"></p>
-    <div class="row2">
-      <div class="field"><label for="ldSubject">Subject</label><div class="sel"><select id="ldSubject"></select></div></div>
-      <div class="field"><label for="ldName">Title</label><input class="txt" id="ldName" placeholder="e.g. L1"></div>
-    </div>
-    <div class="row2">
-      <div class="field"><label for="ldDate">Date</label><input class="txt" id="ldDate" type="date" dir="ltr" lang="en"></div>
-      <div class="field"><label for="ldHours">Hours</label><input class="txt" id="ldHours" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+    <p class="hint" id="ldSum"></p>
+    <div class="minitally">
+      <div class="t p"><b id="ldP">0</b><small>Present</small></div>
+      <div class="t l"><b id="ldL">0</b><small>Late</small></div>
+      <div class="t a"><b id="ldA">0</b><small id="ldALbl">Absent</small></div>
     </div>
     <div class="btns">
-      <button class="btn primary" type="button" id="ldOpen">Take attendance</button>
-      <button class="btn" type="submit">Save changes</button>
+      <button class="btn primary" type="button" id="ldShare">Share PDF</button>
+      <button class="btn" type="button" id="ldOpen">Edit attendance</button>
     </div>
-    <button class="btn danger" type="button" id="ldDelete">Delete lecture</button>
-  </form>
+    <h3>Attendance</h3>
+    <ul class="hist" id="ldList"></ul>
+    <details>
+      <summary class="hint" style="cursor:pointer;padding:6px 0">Edit details or delete</summary>
+      <form id="ldForm" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div class="row2">
+          <div class="field"><label for="ldSubject">Subject</label><div class="sel"><select id="ldSubject"></select></div></div>
+          <div class="field"><label for="ldName">Title</label><input class="txt" id="ldName"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="ldDate">Date</label><input class="txt" id="ldDate" type="date" dir="ltr" lang="en"></div>
+          <div class="field"><label for="ldHours">Hours</label><input class="txt" id="ldHours" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+        </div>
+        <button class="btn" type="submit">Save changes</button>
+        <button class="btn danger" type="button" id="ldDelete">Delete lecture</button>
+      </form>
+    </details>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
@@ -462,46 +554,67 @@ button{cursor:pointer}
   const LS = 'attendance-pro-v1';
   const DEFAULT_SUBJECTS = ['Anatomy','Physiology','Histology','Biochemistry','Pathology','Pharmacology','Microbiology','Immunology','Community Medicine','Genetics','Embryology','Biostatistics','Epidemiology','Behavioral Science','Medical Ethics','ICM','Clinical Skills'];
   const PALETTE = ['#1F5FBF','#C2410C','#0F766E','#7C3AED','#B45309','#BE185D','#0369A1','#4D7C0F'];
+  const ACCENTS = {blue:['#1F5FBF','#6EA4FF'], teal:['#0F766E','#3FC1B0'], purple:['#6D28D9','#A98BFF'], pink:['#BE185D','#F47AB0'], orange:['#C2410C','#FF9A62']};
+  const THEMES = [['system','Automatic','linear-gradient(135deg,#F3F5F9 50%,#0B1324 50%)'],['light','White','#F3F5F9'],['navy','Dark blue','#0B1324'],['black','Black','#000000']];
 
   // ---------- state ----------
   const todayStr = () => new Date().toLocaleDateString('en-CA');
   function fresh(){
-    return {v:1, students:[], subjects:DEFAULT_SUBJECTS.slice(), blocks:[], lectures:[],
-      draft:{blockId:null, subject:'', title:'', date:todayStr(), hours:1, lectureId:null}, lastBackup:null};
+    return {v:2, classes:[], subjects:DEFAULT_SUBJECTS.slice(), blocks:[], lectures:[],
+      draft:{blockId:null, subject:'', title:'', date:todayStr(), hours:1, lectureId:null}, lastBackup:null, theme:'system', accent:'blue'};
   }
   function normalize(s){
-    const f = fresh();
-    s = Object.assign(f, s || {});
-    ['students','subjects','blocks','lectures'].forEach(k=>{ if(!Array.isArray(s[k])) s[k] = []; });
-    s.lectures.forEach(l=>{ if(!l.marks) l.marks = {}; if(!l.hours) l.hours = 1; if(!l.id) l.id = uid(); });
-    s.blocks.forEach((b,i)=>{ if(!b.id) b.id = uid(); if(!b.color) b.color = PALETTE[i % PALETTE.length]; });
+    s = Object.assign(fresh(), s || {});
+    ['classes','subjects','blocks','lectures'].forEach(k=>{ if(!Array.isArray(s[k])) s[k] = []; });
+    // v1 had one student list: keep it as the class "MD 2"
+    if(Array.isArray(s.students)){
+      if(s.students.length && !s.classes.length) s.classes.push({id:'cls-'+uid(), name:'MD 2', students:s.students});
+      delete s.students;
+    }
+    s.classes.forEach(c=>{ if(!c.id) c.id = uid(); if(!Array.isArray(c.students)) c.students = []; });
+    s.blocks.forEach((b,i)=>{ if(!b.id) b.id = uid(); if(!b.color) b.color = PALETTE[i % PALETTE.length]; if(!s.classes.find(c=>c.id===b.classId)) b.classId = s.classes[0] ? s.classes[0].id : null; });
+    s.lectures.forEach(l=>{ if(!l.marks) l.marks = {}; if(!l.hours) l.hours = 1; if(!l.id) l.id = uid(); if(l.done == null) l.done = false; });
     s.draft = Object.assign(fresh().draft, s.draft || {});
     if(!s.blocks.find(b=>b.id===s.draft.blockId)) s.draft.blockId = s.blocks[0] ? s.blocks[0].id : null;
+    if(!ACCENTS[s.accent]) s.accent = 'blue';
+    if(!THEMES.some(t=>t[0]===s.theme)) s.theme = 'system';
+    s.v = 2;
     return s;
   }
   let S;
   try{ S = JSON.parse(localStorage.getItem(LS)); }catch(e){}
-  if(!S){
-    S = fresh();
-    // first run: bring students over from the first Attendance app if it lives on this phone
-    try{
-      const old = JSON.parse(localStorage.getItem('attendance-book-v1'));
-      const c = old && old.classes && old.classes[0];
-      if(c && c.students && c.students.length) S.students = c.students.map(x=>({id:x.id||uid(), name:x.name, sid:x.sid||''}));
-    }catch(e){}
-  }
   S = normalize(S);
   S.draft.date = S.draft.date || todayStr();
   function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ toast('Couldn’t save on this phone. Free some storage and try again.'); } }
+  save();
+
+  // ---------- theme ----------
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme(){
+    const dark = S.theme==='navy' || S.theme==='black' || (S.theme==='system' && mq && mq.matches);
+    const root = document.documentElement;
+    if(S.theme==='system') root.dataset.theme = dark ? 'navy' : 'light'; else root.dataset.theme = S.theme;
+    const a = ACCENTS[S.accent];
+    root.style.setProperty('--accent', dark ? a[1] : a[0]);
+    root.style.setProperty('--accent-ink', dark ? '#0A1020' : '#FFFFFF');
+    const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = bg || '#F3F5F9';
+  }
+  if(mq && mq.addEventListener) mq.addEventListener('change', ()=>{ if(S.theme==='system') applyTheme(); });
+  applyTheme();
 
   // ---------- helpers ----------
   const key = t => (t||'').trim().toLowerCase();
   const blockById = id => S.blocks.find(b=>b.id===id);
-  const taken = l => l && l.marks && Object.keys(l.marks).length > 0;
+  const classById = id => S.classes.find(c=>c.id===id);
+  const classOf = b => b ? classById(b.classId) : null;
+  const studentsOf = b => { const c = classOf(b); return c ? c.students : []; };
+  const curStudents = () => studentsOf(blockById(S.draft.blockId));
+  const hasMarks = l => l && l.marks && Object.keys(l.marks).length > 0;
   function allowedFor(b){
     if(!b) return null;
-    if(b.allowed !== '' && b.allowed != null && !isNaN(+b.allowed)) return +b.allowed;
-    if(b.hours && b.pct) return Math.floor(+b.hours * +b.pct / 100 * 2) / 2;
+    if(b.hours && b.pct != null && b.pct !== '') return Math.round(+b.hours * +b.pct / 100);
+    if(b.allowed != null && b.allowed !== '' && !isNaN(+b.allowed)) return +b.allowed;
     return null;
   }
   const fmtH = n => (Math.round(n*10)/10) + 'h';
@@ -511,27 +624,36 @@ button{cursor:pointer}
   const fmtMonth = new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
   const fmtHij = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
   const lecLabel = l => [l.subject, l.title].filter(Boolean).join(' · ') || 'Lecture';
+  function arToday(){
+    const d = new Date();
+    try{
+      const day = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{day:'numeric'}).format(d);
+      const mon = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{month:'long'}).format(d);
+      const wd = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{weekday:'long'}).format(d);
+      return day + ' ' + mon + ' ' + wd;
+    }catch(e){ return ''; }
+  }
+  function counts(l, studs){
+    const m = l ? l.marks : {};
+    const late = studs.filter(s=>m[s.id]==='late').length, on = studs.filter(s=>m[s.id]===true).length;
+    return {on, late, rest: studs.length-on-late};
+  }
 
+  // absence counts only from lectures marked done ✅
   function stats(blockId){
-    const st = {};
-    S.students.forEach(s=>st[s.id] = {abs:0, late:0, absList:[], lateList:[]});
-    S.lectures.filter(l=>l.blockId===blockId && taken(l)).forEach(l=>{
-      S.students.forEach(s=>{
+    const b = blockById(blockId), studs = studentsOf(b), st = {};
+    studs.forEach(s=>st[s.id] = {abs:0, absN:0, late:0, pres:0, absList:[], lateList:[], presList:[]});
+    S.lectures.filter(l=>l.blockId===blockId && l.done).forEach(l=>{
+      studs.forEach(s=>{
         const v = l.marks[s.id], o = st[s.id];
-        if(!v){ o.abs += (+l.hours||1); o.absList.push(l); }
+        if(!v){ o.abs += (+l.hours||1); o.absN++; o.absList.push(l); }
         else if(v==='late'){ o.late++; o.lateList.push(l); }
+        else { o.pres++; o.presList.push(l); }
       });
     });
     return st;
   }
-  function absPill(o, allowed){
-    const span = document.createElement('span'); span.className = 'pill';
-    if(allowed != null){
-      span.textContent = 'Absent ' + fmtH(o.abs) + ' / ' + fmtH(allowed);
-      if(o.abs >= allowed) span.classList.add('over'); else if(o.abs >= allowed*0.75 && o.abs > 0) span.classList.add('warn');
-    }else span.textContent = 'Absent ' + fmtH(o.abs);
-    return span;
-  }
+  function level(abs, allowed){ if(allowed==null || !allowed) return abs>0 ? '' : ''; if(abs >= allowed) return 'over'; if(abs >= allowed*0.75 && abs>0) return 'warn'; return ''; }
 
   // name search: first-name matches first, then father, then grandfather...
   function normAr(t){ return (t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'').replace(/عبد\s+/g,'عبد').toLowerCase().replace(/\s+/g,' ').trim(); }
@@ -547,8 +669,8 @@ button{cursor:pointer}
     }
     return normAr(s.name).includes(normAr(raw)) ? 50 : -1;
   }
-  function searchStudents(q){
-    const list = S.students.map((s,i)=>({s,i,r:matchRank(s,q)})).filter(x=>x.r>=0);
+  function searchIn(studs, q){
+    const list = studs.map((s,i)=>({s,i,r:matchRank(s,q)})).filter(x=>x.r>=0);
     list.sort((a,b)=>a.r-b.r || a.i-b.i);
     return list;
   }
@@ -564,35 +686,35 @@ button{cursor:pointer}
   }
   function setDraft(field, value){
     const d = S.draft, l = current();
-    if(field === 'hours'){ d.hours = value; if(l){ l.hours = value; } save(); return; }
+    if(field === 'hours'){ d.hours = value; if(l) l.hours = value; save(); return; }
     const next = Object.assign({}, d, {[field]:value});
     const other = findByKey(next);
     if(other && other !== l){ Object.assign(d, {[field]:value, lectureId:other.id, hours:other.hours||1}); }
-    else if(l && !taken(l) && field !== 'blockId'){ l[field] = value; d[field] = value; d.lectureId = l.id; }   // a planned lecture not taken yet: edit it
-    else { d[field] = value; d.lectureId = null; }                                                                  // keep a taken lecture as it is: start a new one
+    else if(l && !hasMarks(l) && !l.done && field !== 'blockId'){ l[field] = value; d[field] = value; d.lectureId = l.id; }
+    else { d[field] = value; d.lectureId = null; }
     save();
   }
   function ensureLecture(){
     let l = current();
     if(!l){
       const d = S.draft;
-      l = {id:uid(), blockId:d.blockId, subject:d.subject, title:d.title.trim(), date:d.date, time:'', hours:d.hours||1, marks:{}};
+      l = {id:uid(), blockId:d.blockId, subject:d.subject, title:d.title.trim(), date:d.date, time:'', hours:d.hours||1, marks:{}, done:false};
       S.lectures.push(l);
     }
     S.draft.lectureId = l.id;
     return l;
   }
+  function dropIfEmpty(l){ if(l && !hasMarks(l) && !l.scheduled && !l.done){ S.lectures = S.lectures.filter(x=>x!==l); S.draft.lectureId = null; } }
   function openLecture(l){
     S.draft = {blockId:l.blockId, subject:l.subject||'', title:l.title||'', date:l.date, hours:l.hours||1, lectureId:l.id};
-    save(); closeSheets(); showTab('Take'); renderTake();
-    window.scrollTo(0,0);
+    save(); closeSheets(); showTab('Take'); window.scrollTo(0,0);
   }
 
   // ---------- TAKE ----------
-  let query = '';
+  let query = '', tFilter = 'all';
   function fillBlockSelect(sel, value, withAdd){
     sel.textContent = '';
-    if(!S.blocks.length){ const o = new Option('No blocks yet', ''); sel.add(o); }
+    if(!S.blocks.length) sel.add(new Option('No blocks yet', ''));
     S.blocks.forEach(b=>sel.add(new Option(b.name, b.id)));
     if(withAdd) sel.add(new Option('+ Add block…', '__add'));
     sel.value = value || (S.blocks[0] ? S.blocks[0].id : '');
@@ -608,7 +730,8 @@ button{cursor:pointer}
   }
 
   function renderTake(){
-    const d = S.draft, l = current(), b = blockById(d.blockId);
+    $('todayAr').textContent = arToday();
+    const d = S.draft, l = current(), b = blockById(d.blockId), cls = classOf(b);
     fillBlockSelect($('tBlock'), d.blockId, true);
     fillSubjectSelect($('tSubject'), d.subject, true);
     if(document.activeElement !== $('tTitle')) $('tTitle').value = d.title || '';
@@ -616,79 +739,75 @@ button{cursor:pointer}
     $('hVal').textContent = fmtH(l ? (l.hours||1) : (d.hours||1));
     const dd = dObj(d.date); $('tHijri').textContent = fmtLong.format(dd) + ' · ' + fmtHij.format(dd);
 
-    const st = $('tStatus');
-    if(l && taken(l)){ st.className='status on'; st.querySelector('span').textContent = 'Saved in Records' + (l.time ? ' · scheduled ' + l.time : ''); }
-    else if(l){ st.className='status'; st.querySelector('span').textContent = 'From your calendar' + (l.time ? ' · ' + l.time : '') + '. Saves when you mark the first student.'; }
-    else { st.className='status'; st.querySelector('span').textContent = 'New lecture. Saves when you mark the first student.'; }
+    const st = $('tStatus'), sp = st.querySelector('span');
+    const clsTxt = cls ? cls.name + ' · ' : '';
+    if(l && l.done){ st.className='status ok'; sp.textContent = clsTxt + 'Attendance taken ✅'; }
+    else if(hasMarks(l)){ st.className='status prog'; sp.textContent = clsTxt + 'In progress. Tap Done when you finish.'; }
+    else if(l){ st.className='status'; sp.textContent = clsTxt + 'From your calendar' + (l.time ? ' · ' + l.time : ''); }
+    else { st.className='status'; sp.textContent = clsTxt + 'New lecture'; }
 
-    // backup reminder
-    const anyTaken = S.lectures.some(taken);
+    const dn = $('doneBtn'); dn.setAttribute('aria-pressed', l && l.done ? 'true':'false'); dn.querySelector('span').textContent = l && l.done ? 'Done' : 'Done';
+
+    const anyDone = S.lectures.some(x=>x.done);
     const days = S.lastBackup ? (Date.now() - S.lastBackup) / 864e5 : Infinity;
-    $('backupNote').hidden = !(anyTaken && days > 7);
+    $('backupNote').hidden = !(anyDone && days > 7);
     $('backupNoteText').textContent = S.lastBackup ? 'Last backup was ' + Math.floor(days) + ' days ago.' : 'You haven’t backed up yet.';
 
-    const total = S.students.length;
-    $('nT').textContent = total;
+    const studs = curStudents();
+    $('nT').textContent = studs.length;
     updateTally();
 
     const list = $('tList'); list.textContent = '';
     if(!S.blocks.length){ list.appendChild(emptyLi('Add your first block to start.', 'Add block', ()=>openBlock(null))); return; }
-    if(!total){ list.appendChild(emptyLi('No students yet.', 'Add students', openStudents)); return; }
+    if(!studs.length){ list.appendChild(emptyLi('This block’s class has no students.', 'Open classes', ()=>openSettings('class'))); return; }
     const marks = l ? l.marks : {};
-    const stt = stats(d.blockId), allowed = allowedFor(b);
-    const items = searchStudents(query);
+    const want = v => tFilter==='all' || (tFilter==='present' && v===true) || (tFilter==='late' && v==='late') || (tFilter==='rest' && !v);
+    const items = searchIn(studs, query).filter(x=>want(marks[x.s.id]));
+    document.querySelectorAll('.tally [data-f]').forEach(t=>t.setAttribute('aria-pressed', t.dataset.f===tFilter));
+    $('fNote').hidden = tFilter==='all';
+    $('fNoteTxt').textContent = 'Showing ' + ({present:'present', late:'late', rest: l && l.done ? 'absent' : 'not marked yet'}[tFilter]||'') + ': ' + items.length;
     items.forEach(({s,i})=>{
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type='button'; btn.className='row'; btn.dataset.id=s.id;
       setRowState(btn, marks[s.id]);
-      btn.innerHTML = '<span class="num"></span><span class="nm"><span class="nm-t" dir="auto"></span><span class="sub"></span></span><span class="ck"><svg class="i-ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-ink)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="i-late" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span>';
+      btn.innerHTML = '<span class="num"></span><span class="nm"><span class="nm-t" dir="auto"></span><span class="sub"><span class="sid"></span><span class="tag-late">Late</span></span></span><span class="ck"><svg class="i-ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="i-late" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span>';
       btn.querySelector('.num').textContent = i+1;
       btn.querySelector('.nm-t').textContent = s.name;
-      fillSub(btn.querySelector('.sub'), s, stt[s.id], allowed);
+      btn.querySelector('.sid').textContent = s.sid || '';
       li.appendChild(btn); list.appendChild(li);
     });
-    if(!items.length){ const li=document.createElement('li'); li.className='empty'; li.textContent='No student matches your search'; list.appendChild(li); }
+    if(!items.length){ const li=document.createElement('li'); li.className='empty'; li.textContent = tFilter!=='all' && !query ? 'Nobody here' : 'No student matches your search'; list.appendChild(li); }
   }
-  function fillSub(el, s, o, allowed){
-    el.textContent = '';
-    if(s.sid){ const x = document.createElement('span'); x.textContent = s.sid; el.appendChild(x); }
-    const tag = document.createElement('span'); tag.className='tag-late'; tag.textContent='Late'; el.appendChild(tag);
-    if(o){
-      el.appendChild(absPill(o, allowed));
-      if(o.late){ const p = document.createElement('span'); p.className='pill late'; p.textContent = 'Late ' + o.late + '×'; el.appendChild(p); }
-    }
-  }
+  document.querySelectorAll('.tally [data-f]').forEach(t=>t.onclick = ()=>{ tFilter = (tFilter===t.dataset.f || t.dataset.f==='all') ? 'all' : t.dataset.f; renderTake(); });
+  $('fNoteClr').onclick = ()=>{ tFilter = 'all'; renderTake(); };
   function emptyLi(msg, label, fn){
     const li = document.createElement('li'); li.className='empty';
     const dv = document.createElement('div'); dv.textContent = msg; li.appendChild(dv);
-    const b = document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=label; b.onclick=fn; li.appendChild(b);
+    if(label){ const b = document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=label; b.onclick=fn; li.appendChild(b); }
     return li;
   }
   function setRowState(b, v){ b.dataset.st = v === 'late' ? 'late' : (v ? 'present' : 'absent'); b.setAttribute('aria-pressed', v ? 'true':'false'); }
   function updateTally(){
-    const l = current(), m = l ? l.marks : {}, total = S.students.length;
-    const late = S.students.filter(s=>m[s.id]==='late').length;
-    const on = S.students.filter(s=>m[s.id]===true).length;
-    $('nP').textContent = on; $('nL').textContent = late; $('nA').textContent = total-on-late;
-    $('fill').style.width = total ? (on/total*100)+'%' : '0';
-    $('fillL').style.width = total ? (late/total*100)+'%' : '0';
+    const l = current(), studs = curStudents(), c = counts(l, studs), total = studs.length;
+    $('nP').textContent = c.on; $('nL').textContent = c.late; $('nA').textContent = c.rest;
+    const done = l && l.done;
+    $('nALbl').textContent = done ? 'Absent' : 'Unmarked';
+    $('tA').className = 't ' + (done ? 'a' : 'n');
+    $('fill').style.width = total ? (c.on/total*100)+'%' : '0';
+    $('fillL').style.width = total ? (c.late/total*100)+'%' : '0';
   }
-
+  
   $('tList').addEventListener('click', e=>{
     const b = e.target.closest('.row'); if(!b) return;
     if(!S.draft.blockId){ openBlock(null); return; }
-    const wasTaken = taken(current());
+    const before = hasMarks(current());
     const l = ensureLecture(), id = b.dataset.id;
     if(!l.marks[id]) l.marks[id] = true; else if(l.marks[id] === true) l.marks[id] = 'late'; else delete l.marks[id];
     setRowState(b, l.marks[id]);
-    if(!taken(l) && !l.scheduled){ S.lectures = S.lectures.filter(x=>x!==l); S.draft.lectureId = null; }
+    dropIfEmpty(l);
     save(); updateTally();
-    if(wasTaken !== taken(l) || !wasTaken){ renderTake(); }
-    else {
-      const s = S.students.find(x=>x.id===id);
-      fillSub(b.querySelector('.sub'), s, stats(S.draft.blockId)[id], allowedFor(blockById(S.draft.blockId)));
-    }
+    if(before !== hasMarks(l)) renderTake();
     if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
   });
   $('tBlock').addEventListener('change', e=>{
@@ -700,22 +819,21 @@ button{cursor:pointer}
     setDraft('subject', e.target.value); renderTake();
   });
   let titleT;
-  $('tTitle').addEventListener('input', e=>{ clearTimeout(titleT); const v = e.target.value; titleT = setTimeout(()=>{ setDraft('title', v.trim()); renderTake(); }, 350); });
+  $('tTitle').addEventListener('input', e=>{ clearTimeout(titleT); const v = e.target.value; titleT = setTimeout(()=>{ setDraft('title', v.trim()); renderTake(); }, 400); });
   $('tTitle').addEventListener('change', e=>{ clearTimeout(titleT); setDraft('title', e.target.value.trim()); renderTake(); });
   $('tDate').addEventListener('change', e=>{ setDraft('date', e.target.value || todayStr()); renderTake(); });
   function stepHours(delta){
     const l = current(); const cur = l ? (l.hours||1) : (S.draft.hours||1);
-    const v = Math.max(0.5, Math.min(8, cur + delta));
-    setDraft('hours', v); renderTake();
+    setDraft('hours', Math.max(0.5, Math.min(8, cur + delta))); renderTake();
   }
   $('hMinus').onclick = ()=>stepHours(-0.5);
   $('hPlus').onclick = ()=>stepHours(0.5);
   $('tSearch').addEventListener('input', e=>{ query = e.target.value; renderTake(); });
   $('allBtn').onclick = ()=>{
     if(!S.draft.blockId){ openBlock(null); return; }
-    if(!S.students.length) return;
+    const studs = curStudents(); if(!studs.length) return;
     const l = ensureLecture();
-    S.students.forEach(s=>{ if(!l.marks[s.id]) l.marks[s.id] = true; });
+    studs.forEach(s=>{ if(!l.marks[s.id]) l.marks[s.id] = true; });
     save(); renderTake();
   };
   let clearArmed = 0;
@@ -724,14 +842,30 @@ button{cursor:pointer}
     if(Date.now() - clearArmed > 3000){ clearArmed = Date.now(); b.textContent='Tap again to clear'; setTimeout(()=>{ b.textContent='Clear'; },3000); return; }
     clearArmed = 0; b.textContent='Clear';
     const l = current();
-    if(l){ l.marks = {}; if(!l.scheduled){ S.lectures = S.lectures.filter(x=>x!==l); S.draft.lectureId = null; } }
+    if(l){ l.marks = {}; l.done = false; dropIfEmpty(l); }
     save(); renderTake(); toast('Attendance cleared');
+  };
+  $('doneBtn').onclick = ()=>{
+    if(!S.draft.blockId){ openBlock(null); return; }
+    let l = current();
+    if(l && l.done){ l.done = false; dropIfEmpty(l); save(); renderTake(); toast('Marked as not done'); return; }
+    if(!hasMarks(l)){ toast('Mark the students who came first'); return; }
+    l = ensureLecture(); l.done = true; save(); renderTake();
+    toast('Attendance taken ✅');
   };
 
   // ---------- CALENDAR ----------
   let calMonth = (()=>{ const t = dObj(todayStr()); return new Date(t.getFullYear(), t.getMonth(), 1); })();
   let calSel = todayStr();
   const ymd = dt => dt.toLocaleDateString('en-CA');
+  function badgeFor(l){
+    const b = document.createElement('span');
+    const studs = studentsOf(blockById(l.blockId));
+    if(l.done){ const c = counts(l, studs); b.className='badge ok'; b.textContent = '✅ ' + (c.on + c.late) + '/' + studs.length; }
+    else if(hasMarks(l)){ b.className='badge prog'; b.textContent = 'In progress'; }
+    else { b.className='badge todo'; b.textContent = 'Take attend'; }
+    return b;
+  }
   function renderCal(){
     const leg = $('calLegend'); leg.textContent='';
     S.blocks.forEach(b=>{ const s=document.createElement('span'); const i=document.createElement('i'); i.style.background=b.color; s.append(i, document.createTextNode(b.name)); leg.appendChild(s); });
@@ -753,7 +887,7 @@ button{cursor:pointer}
       const n = document.createElement('b'); n.textContent = dt.getDate(); b.appendChild(n);
       const dots = document.createElement('span'); dots.className='dots';
       const seen = [];
-      (byDay[s]||[]).forEach(l=>{ if(seen.includes(l.blockId)) return; seen.push(l.blockId); const blk = blockById(l.blockId); const i=document.createElement('i'); i.style.background = blk ? blk.color : 'var(--muted)'; if(!taken(l)) i.style.opacity = '.45'; dots.appendChild(i); });
+      (byDay[s]||[]).forEach(l=>{ if(seen.includes(l.blockId)) return; seen.push(l.blockId); const blk = blockById(l.blockId); const i=document.createElement('i'); i.style.background = blk ? blk.color : 'var(--muted)'; dots.appendChild(i); });
       b.appendChild(dots);
       b.onclick = ()=>{ calSel = s; renderCal(); };
       g.appendChild(b);
@@ -761,24 +895,23 @@ button{cursor:pointer}
     $('calDayTitle').textContent = fmtLong.format(dObj(calSel));
     const list = $('calList'); list.textContent='';
     const items = (byDay[calSel]||[]).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
-    if(!items.length){ const li=document.createElement('li'); li.className='empty'; li.textContent='No lectures on this day'; list.appendChild(li); }
-    items.forEach(l=>list.appendChild(lecItem(l, true)));
+    if(!items.length) list.appendChild(emptyLi('No lectures on this day'));
+    items.forEach(l=>list.appendChild(lecItem(l, 'time', ()=>openLecture(l))));
   }
-  function lecItem(l, showTime){
+  function lecItem(l, left, onClick){
     const li = document.createElement('li');
     const b = document.createElement('button'); b.type='button'; b.className='lec';
     const blk = blockById(l.blockId);
     const stripe = document.createElement('span'); stripe.className='stripe'; stripe.style.background = blk ? blk.color : 'var(--muted)';
-    const tm = document.createElement('span'); tm.className='tm'; tm.textContent = showTime ? (l.time || '—') : fmtShort.format(dObj(l.date)).replace(',', '');
+    const tm = document.createElement('span'); tm.className='tm';
+    if(left==='time') tm.textContent = l.time || '—';
+    else { const d = dObj(l.date); tm.innerHTML = ''; const a = document.createElement('b'); a.textContent = d.getDate(); a.style.display='block'; a.style.fontSize='17px'; a.style.color='var(--ink)'; const m = document.createElement('span'); m.textContent = d.toLocaleDateString('en-GB',{month:'short'}); tm.append(a, m); }
     const bd = document.createElement('span'); bd.className='bd';
     const t = document.createElement('b'); t.textContent = l.title || l.subject || 'Lecture';
-    const sm = document.createElement('span'); sm.textContent = [blk ? blk.name : '', l.title ? l.subject : ''].filter(Boolean).join(' · ');
+    const sm = document.createElement('span'); sm.textContent = left==='time' ? [blk ? blk.name : '', l.title ? l.subject : ''].filter(Boolean).join(' · ') : [l.title ? l.subject : '', fmtShort.format(dObj(l.date)).split(',')[0] + (l.time ? ' ' + l.time : '')].filter(Boolean).join(' · ');
     bd.append(t, sm);
-    const badge = document.createElement('span');
-    if(taken(l)){ const n = S.students.filter(s=>l.marks[s.id]).length; badge.className='done'; badge.textContent = n + '/' + S.students.length; }
-    else { badge.className='todo'; badge.textContent = 'Not taken'; }
-    b.append(stripe, tm, bd, badge);
-    b.onclick = ()=> showTime ? openLecture(l) : openLectureSheet(l);
+    b.append(stripe, tm, bd, badgeFor(l));
+    b.onclick = onClick;
     li.appendChild(b);
     return li;
   }
@@ -787,53 +920,76 @@ button{cursor:pointer}
   $('calToday').onclick = ()=>{ calSel = todayStr(); const t = dObj(calSel); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); renderCal(); };
   $('calAdd').onclick = ()=>{
     S.draft = {blockId:S.draft.blockId || (S.blocks[0]&&S.blocks[0].id) || null, subject:'', title:'', date:calSel, hours:1, lectureId:null};
-    save(); showTab('Take'); renderTake(); window.scrollTo(0,0); toast('Pick the subject and write the title');
+    save(); showTab('Take'); window.scrollTo(0,0); toast('Pick the subject and write the title');
   };
 
   // ---------- RECORDS ----------
-  let recView = 'stu', recSort = 'name', recQuery = '';
-  let recBlock = null;
+  let recView = 'stu', recSort = 'name', recQuery = '', recFilter = 'all', recBlock = null;
   function renderRec(){
     if(!blockById(recBlock)) recBlock = S.draft.blockId || (S.blocks[0] && S.blocks[0].id);
     fillBlockSelect($('rBlock'), recBlock, false);
-    const b = blockById(recBlock), allowed = allowedFor(b);
-    const lecs = S.lectures.filter(l=>l.blockId===recBlock && taken(l));
-    const hrs = lecs.reduce((a,l)=>a+(+l.hours||1),0);
-    $('rSum').textContent = b ? (lecs.length + (lecs.length===1 ? ' lecture' : ' lectures') + ' taken (' + fmtH(hrs) + ')' + (b.hours ? ' of ' + b.hours + 'h' : '') + (allowed!=null ? ' · ' + fmtH(allowed) + ' absence allowed' : ' · set the allowed absence in Settings')) : 'No blocks yet';
+    const b = blockById(recBlock), allowed = allowedFor(b), cls = classOf(b);
+    const all = S.lectures.filter(l=>l.blockId===recBlock);
+    const done = all.filter(l=>l.done);
+    const hrs = done.reduce((a,l)=>a+(+l.hours||1),0);
+    $('rSumCard').hidden = !b;
+    if(b){
+      const goal = b.hours || all.reduce((a,l)=>a+(+l.hours||1),0) || 0;
+      $('rSumL').textContent = 'Hours taken';
+      $('rSumR').textContent = fmtH(hrs) + (goal ? ' / ' + fmtH(goal) : '');
+      $('rSumBar').style.width = goal ? Math.min(100, hrs/goal*100) + '%' : '0';
+      $('rSumP').textContent = (cls ? cls.name + ' · ' : '') + done.length + ' of ' + all.length + ' lectures done ✅ · ' + (allowed!=null ? fmtH(allowed) + ' absence allowed' : 'Set hours and % in Settings › Blocks');
+    }
     $('segStu').setAttribute('aria-pressed', recView==='stu'); $('segLec').setAttribute('aria-pressed', recView==='lec');
     $('recStu').hidden = recView!=='stu'; $('recLec').hidden = recView!=='lec';
     if(recView==='stu'){
-      const st = stats(recBlock);
-      let items = searchStudents(recQuery);
+      const studs = studentsOf(b), st = stats(recBlock);
+      let items = searchIn(studs, recQuery);
       if(recSort==='abs') items.sort((x,y)=>st[y.s.id].abs - st[x.s.id].abs || st[y.s.id].late - st[x.s.id].late || x.i - y.i);
       const list = $('rStuList'); list.textContent='';
-      if(!S.students.length){ list.appendChild(emptyLi('No students yet.', 'Add students', openStudents)); return; }
+      if(!studs.length){ list.appendChild(emptyLi('No students in this block’s class.', 'Open classes', ()=>openSettings('class'))); return; }
       items.forEach(({s,i})=>{
+        const o = st[s.id], lv = level(o.abs, allowed);
         const li = document.createElement('li');
         const btn = document.createElement('button'); btn.type='button'; btn.className='row';
-        btn.innerHTML = '<span class="num"></span><span class="nm"><span class="nm-t" dir="auto"></span><span class="sub"></span></span>';
+        btn.innerHTML = '<span class="num"></span><span class="nm"><span class="nm-t" dir="auto"></span><span class="mtxt"><span class="sid"></span><b></b></span><span class="meter"><i></i></span></span>';
         btn.querySelector('.num').textContent = i+1;
         btn.querySelector('.nm-t').textContent = s.name;
-        fillSub(btn.querySelector('.sub'), s, st[s.id], allowed);
-        btn.onclick = ()=>openStudentSheet(s, st[s.id], b, allowed);
+        btn.querySelector('.sid').textContent = (s.sid ? s.sid : '') + (o.late ? (s.sid ? ' · ' : '') + 'Late ' + o.late + '×' : '');
+        const mt = btn.querySelector('.mtxt'); mt.className = 'mtxt ' + lv;
+        mt.querySelector('b').textContent = 'Absent ' + fmtH(o.abs) + (allowed!=null ? ' / ' + fmtH(allowed) : '');
+        const me = btn.querySelector('.meter'); me.className = 'meter ' + lv;
+        me.querySelector('i').style.width = allowed ? Math.min(100, o.abs/allowed*100) + '%' : (o.abs ? '100%' : '0');
+        btn.onclick = ()=>openStudentSheet(s, recBlock);
         li.appendChild(btn); list.appendChild(li);
       });
     }else{
+      document.querySelectorAll('[data-lf]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.lf===recFilter));
       const list = $('rLecList'); list.textContent='';
-      const all = lecs.slice().sort((x,y)=>y.date.localeCompare(x.date) || (y.time||'').localeCompare(x.time||''));
-      if(!all.length){ const li=document.createElement('li'); li.className='empty'; li.textContent='No lectures taken in this block yet'; list.appendChild(li); }
-      all.forEach(l=>list.appendChild(lecItem(l, false)));
+      let lecs = all.slice().sort((x,y)=>x.date.localeCompare(y.date) || (x.time||'').localeCompare(y.time||''));
+      if(recFilter==='done') lecs = lecs.filter(l=>l.done); else if(recFilter==='todo') lecs = lecs.filter(l=>!l.done);
+      if(!lecs.length) list.appendChild(emptyLi(recFilter==='done' ? 'No lectures done yet' : 'No lectures here'));
+      lecs.forEach(l=>list.appendChild(lecItem(l, 'date', ()=>openLectureSheet(l))));
     }
   }
   $('rBlock').addEventListener('change', e=>{ recBlock = e.target.value; renderRec(); });
   $('segStu').onclick = ()=>{ recView='stu'; renderRec(); };
   $('segLec').onclick = ()=>{ recView='lec'; renderRec(); };
+  document.querySelectorAll('[data-lf]').forEach(x=>x.onclick = ()=>{ recFilter = x.dataset.lf; renderRec(); });
   $('rSort').onclick = ()=>{ recSort = recSort==='name' ? 'abs' : 'name'; $('rSort').textContent = recSort==='name' ? 'Sort: Name' : 'Sort: Most absent'; renderRec(); };
   $('rSearch').addEventListener('input', e=>{ recQuery = e.target.value; renderRec(); });
 
-  function openStudentSheet(s, o, b, allowed){
+  let sdStudent = null, sdBlock = null;
+  function openStudentSheet(s, blockId){
+    sdStudent = s; sdBlock = blockId;
+    const b = blockById(blockId), allowed = allowedFor(b), cls = classOf(b), o = stats(blockId)[s.id], lv = level(o.abs, allowed);
     $('sdName').textContent = s.name;
-    $('sdSum').textContent = (s.sid ? s.sid + ' · ' : '') + (b ? b.name + ' · ' : '') + 'Absent ' + fmtH(o.abs) + (allowed!=null ? ' of ' + fmtH(allowed) + ' allowed' : '') + ' · Late ' + o.late + '×';
+    $('sdSub').textContent = [s.sid, cls && cls.name, b && b.name].filter(Boolean).join(' · ');
+    $('sdMtxt').className = 'mtxt ' + lv;
+    $('sdMval').textContent = fmtH(o.abs) + (allowed!=null ? ' of ' + fmtH(allowed) + ' allowed' : '');
+    $('sdMeter').className = 'meter big ' + lv;
+    $('sdMeter').querySelector('i').style.width = allowed ? Math.min(100, o.abs/allowed*100) + '%' : (o.abs ? '100%' : '0');
+    $('sdP').textContent = o.pres; $('sdL').textContent = o.late; $('sdA').textContent = o.absN;
     const fill = (ul, arr) => {
       ul.textContent='';
       if(!arr.length){ const li=document.createElement('li'); li.textContent='None'; li.style.color='var(--muted)'; ul.appendChild(li); return; }
@@ -842,14 +998,25 @@ button{cursor:pointer}
     fill($('sdAbs'), o.absList); fill($('sdLate'), o.lateList);
     openSheet('shStudent');
   }
+  $('sdShare').onclick = ()=>{ if(sdStudent) shareStudentPdf(sdStudent, sdBlock, $('sdShare')); };
 
   let ldId = null, ldDelArmed = 0;
   function openLectureSheet(l){
     ldId = l.id; ldDelArmed = 0; $('ldDelete').textContent = 'Delete lecture';
-    const blk = blockById(l.blockId);
+    const blk = blockById(l.blockId), studs = studentsOf(blk), cls = classOf(blk), c = counts(l, studs);
     $('ldTitle').textContent = l.title || l.subject || 'Lecture';
-    const m = l.marks, late = S.students.filter(s=>m[s.id]==='late').length, on = S.students.filter(s=>m[s.id]===true).length;
-    $('ldSum').textContent = (blk ? blk.name + ' · ' : '') + fmtLong.format(dObj(l.date)) + ' · ' + on + ' present, ' + late + ' late, ' + (S.students.length-on-late) + ' absent';
+    $('ldSum').textContent = [cls && cls.name, blk && blk.name, l.title ? l.subject : '', fmtLong.format(dObj(l.date)) + (l.time ? ' · ' + l.time : '')].filter(Boolean).join(' · ') + (l.done ? ' · ✅ Done' : ' · Not done yet');
+    $('ldP').textContent = c.on; $('ldL').textContent = c.late; $('ldA').textContent = c.rest; $('ldALbl').textContent = l.done ? 'Absent' : 'Not marked';
+    const ul = $('ldList'); ul.textContent='';
+    if(!hasMarks(l) && !l.done){ const li=document.createElement('li'); li.textContent='Attendance not taken yet.'; li.style.color='var(--muted)'; ul.appendChild(li); }
+    else studs.forEach((s,i)=>{
+      const v = l.marks[s.id]; const li = document.createElement('li');
+      const n = document.createElement('b'); n.textContent = i+1; n.style.color='var(--muted)'; n.style.minWidth='22px';
+      const w = document.createElement('span'); w.className='who'; w.dir='auto'; w.textContent = s.name;
+      const st = document.createElement('span');
+      if(v==='late'){ st.className='st-l'; st.textContent='Late'; } else if(v){ st.className='st-p'; st.textContent='Present'; } else { st.className = l.done ? 'st-a' : ''; st.textContent = l.done ? 'Absent' : '—'; }
+      li.append(n, w, st); ul.appendChild(li);
+    });
     fillSubjectSelect($('ldSubject'), l.subject, false);
     $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldHours').value = l.hours || 1;
     openSheet('shLecture');
@@ -861,6 +1028,7 @@ button{cursor:pointer}
     save(); closeSheets(); renderAll(); toast('Saved');
   });
   $('ldOpen').onclick = ()=>{ const l = S.lectures.find(x=>x.id===ldId); if(l) openLecture(l); };
+  $('ldShare').onclick = ()=>{ const l = S.lectures.find(x=>x.id===ldId); if(l) shareLecturePdf(l, $('ldShare')); };
   $('ldDelete').onclick = ()=>{
     if(Date.now() - ldDelArmed > 3000){ ldDelArmed = Date.now(); $('ldDelete').textContent = 'Tap again to delete'; return; }
     S.lectures = S.lectures.filter(x=>x.id!==ldId);
@@ -869,17 +1037,28 @@ button{cursor:pointer}
   };
 
   // ---------- SETTINGS ----------
+  let setSec = 'class';
+  function openSettings(sec){ if(sec) setSec = sec; closeSheets(); renderSettings(); openSheet('shSettings'); }
+  document.querySelectorAll('[data-open-settings]').forEach(b=>b.onclick = ()=>openSettings());
+  document.querySelectorAll('#setSeg [data-sec]').forEach(b=>b.onclick = ()=>{ setSec = b.dataset.sec; renderSettings(); });
+  function itemBtn(label, small, onClick, color){
+    const it = document.createElement('button'); it.type='button'; it.className='item';
+    const t = document.createElement('span');
+    if(color){ const dot=document.createElement('i'); dot.className='dot'; dot.style.background=color; t.appendChild(dot); }
+    t.appendChild(document.createTextNode(label));
+    const s = document.createElement('small'); s.textContent = small;
+    it.append(t,s); it.onclick = onClick; return it;
+  }
   function renderSettings(){
+    document.querySelectorAll('#setSeg [data-sec]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sec===setSec));
+    document.querySelectorAll('[data-secbody]').forEach(x=>x.hidden = x.dataset.secbody!==setSec);
+    const cb = $('setClasses'); cb.textContent='';
+    if(!S.classes.length){ const p=document.createElement('p'); p.className='hint'; p.textContent='No classes yet.'; cb.appendChild(p); }
+    S.classes.forEach(c=>cb.appendChild(itemBtn(c.name, c.students.length + ' students', ()=>openClass(c))));
     const box = $('setBlocks'); box.textContent='';
     if(!S.blocks.length){ const p=document.createElement('p'); p.className='hint'; p.textContent='No blocks yet.'; box.appendChild(p); }
-    S.blocks.forEach(b=>{
-      const it = document.createElement('button'); it.type='button'; it.className='item';
-      const t = document.createElement('span'); const dot=document.createElement('i'); dot.className='dot'; dot.style.background=b.color; t.append(dot, document.createTextNode(b.name));
-      const s = document.createElement('small'); const a = allowedFor(b);
-      s.textContent = [b.hours ? b.hours + 'h' : 'Hours not set', a!=null ? fmtH(a) + ' allowed' : 'Absence not set'].join(' · ');
-      it.append(t,s); it.onclick = ()=>openBlock(b);
-      box.appendChild(it);
-    });
+    S.blocks.forEach(b=>{ const a = allowedFor(b), c = classOf(b);
+      box.appendChild(itemBtn(b.name, [c ? c.name : 'No class', b.hours ? b.hours + 'h' : 'hours not set', a!=null ? fmtH(a) + ' allowed' : ''].filter(Boolean).join(' · '), ()=>openBlock(b), b.color)); });
     const sb = $('setSubjects'); sb.textContent='';
     S.subjects.forEach(name=>{
       const sp = document.createElement('span'); sp.append(document.createTextNode(name));
@@ -887,11 +1066,22 @@ button{cursor:pointer}
       x.onclick = ()=>{ S.subjects = S.subjects.filter(v=>v!==name); save(); renderSettings(); };
       sp.appendChild(x); sb.appendChild(sp);
     });
-    $('setStuCount').textContent = S.students.length + ' students';
+    const th = $('setThemes'); th.textContent='';
+    THEMES.forEach(([id,label,sw])=>{
+      const b = document.createElement('button'); b.type='button'; b.className='theme-opt'; b.setAttribute('aria-pressed', S.theme===id);
+      const i = document.createElement('i'); i.style.background = sw; b.append(i, document.createTextNode(label));
+      b.onclick = ()=>{ S.theme = id; save(); applyTheme(); renderSettings(); };
+      th.appendChild(b);
+    });
+    const ac = $('setAccents'); ac.textContent='';
+    Object.keys(ACCENTS).forEach(k=>{
+      const b = document.createElement('button'); b.type='button'; b.className='swatch'; b.setAttribute('aria-pressed', S.accent===k); b.setAttribute('aria-label', k);
+      b.style.background = ACCENTS[k][0];
+      b.onclick = ()=>{ S.accent = k; save(); applyTheme(); renderSettings(); };
+      ac.appendChild(b);
+    });
     $('setBackupInfo').textContent = S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'No backup yet.';
   }
-  document.querySelectorAll('[data-open-settings]').forEach(b=>b.onclick = ()=>{ renderSettings(); openSheet('shSettings'); });
-  $('setAddBlock').onclick = ()=>openBlock(null);
   function addSubject(name){
     name = (name||'').trim(); if(!name) return null;
     const ex = S.subjects.find(s=>key(s)===key(name)); if(ex) return ex;
@@ -899,100 +1089,122 @@ button{cursor:pointer}
   }
   $('setAddSubject').onclick = ()=>{ if(addSubject($('setNewSubject').value)){ $('setNewSubject').value=''; renderSettings(); } };
   $('setNewSubject').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('setAddSubject').click(); } });
-  $('setStudents').onclick = openStudents;
+  $('setAddBlock').onclick = ()=>openBlock(null);
+  $('setAddClass').onclick = ()=>openClass(null);
 
-  // block editor
-  let blkId = null, blkDelArmed = 0, blkReturn = null;
-  function openBlock(b){
-    blkReturn = !$('shSettings').hidden ? 'shSettings' : null;
-    closeSheets();
-    blkId = b ? b.id : null; blkDelArmed = 0;
-    $('blkTitle').textContent = b ? 'Edit block' : 'New block';
-    $('bName').value = b ? b.name : ''; $('bHours').value = b && b.hours ? b.hours : '';
-    $('bAllowed').value = b && b.allowed !== '' && b.allowed != null ? b.allowed : ''; $('bPct').value = b ? (b.pct || '') : '20';
-    $('bDelete').hidden = !b; $('bDelete').textContent = 'Delete block';
-    calcBlock(); openSheet('shBlock');
-    setTimeout(()=>{ if(!b) $('bName').focus(); }, 60);
-  }
-  function calcBlock(){
-    const fake = {hours:+$('bHours').value||0, allowed:$('bAllowed').value, pct:+$('bPct').value||0};
-    const a = allowedFor(fake);
-    $('bCalc').textContent = a!=null ? 'Each student can miss ' + fmtH(a) + '.' + (fake.allowed==='' && fake.pct ? ' (' + fake.pct + '% of ' + fake.hours + 'h, rounded down)' : '') : 'Write the allowed hours, or the total hours and the %.';
-  }
-  ['bHours','bAllowed','bPct'].forEach(id=>$(id).addEventListener('input', calcBlock));
-  $('blkForm').addEventListener('submit', e=>{
-    e.preventDefault();
-    const name = $('bName').value.trim(); if(!name) return;
-    const data = {name, hours: $('bHours').value === '' ? null : +$('bHours').value, allowed: $('bAllowed').value === '' ? null : +$('bAllowed').value, pct: $('bPct').value === '' ? null : +$('bPct').value};
-    if(blkId){ Object.assign(blockById(blkId), data); }
-    else {
-      const b = Object.assign({id:uid(), color: PALETTE[S.blocks.length % PALETTE.length]}, data);
-      S.blocks.push(b);
-      if(!S.draft.blockId || !blkReturn){ S.draft.blockId = b.id; S.draft.lectureId = null; }
-    }
-    save(); closeSheets(); renderAll();
-    if(blkReturn){ renderSettings(); openSheet(blkReturn); }
-    toast('Block saved');
-  });
-  $('bDelete').onclick = ()=>{
-    const n = S.lectures.filter(l=>l.blockId===blkId && taken(l)).length;
-    if(Date.now() - blkDelArmed > 4000){ blkDelArmed = Date.now(); $('bDelete').textContent = n ? 'Tap again: deletes ' + n + ' taken lectures too' : 'Tap again to delete'; return; }
-    S.blocks = S.blocks.filter(b=>b.id!==blkId);
-    S.lectures = S.lectures.filter(l=>l.blockId!==blkId);
-    if(S.draft.blockId === blkId){ S.draft.blockId = S.blocks[0] ? S.blocks[0].id : null; S.draft.lectureId = null; }
-    save(); closeSheets(); renderAll(); renderSettings(); openSheet('shSettings'); toast('Block deleted');
-  };
+  // returning to settings after a sub-sheet
+  let backTo = null;
+  function subOpen(id){ backTo = !$('shSettings').hidden ? 'settings' : null; closeSheets(); openSheet(id); }
+  function subClose(){ closeSheets(); if(backTo==='settings'){ renderSettings(); openSheet('shSettings'); } backTo = null; }
 
-  // subject quick-add
-  let subFrom = null;
-  function openSubject(from){ subFrom = from; closeSheets(); $('subName').value=''; openSheet('shSubject'); setTimeout(()=>$('subName').focus(), 60); }
-  $('subForm').addEventListener('submit', e=>{
-    e.preventDefault();
-    const name = addSubject($('subName').value); if(!name) return;
-    closeSheets();
-    if(subFrom==='take'){ setDraft('subject', name); }
-    renderAll(); toast('Subject added');
-  });
-
-  // students editor
-  function openStudents(){
-    closeSheets();
-    $('stuText').value = S.students.map(s=> s.sid ? s.name + ' | ' + s.sid : s.name).join('\n');
-    openSheet('shStudents');
+  // class editor
+  let clsId = null, clsDelArmed = 0;
+  function openClass(c){
+    clsId = c ? c.id : null; clsDelArmed = 0;
+    $('clsTitle').textContent = c ? 'Edit class' : 'New class';
+    $('cName').value = c ? c.name : '';
+    $('cText').value = c ? c.students.map(s=> s.sid ? s.name + ' | ' + s.sid : s.name).join('\n') : '';
+    $('cDelete').hidden = !c; $('cDelete').textContent = 'Delete class';
+    subOpen('shClass');
   }
-  $('stuFile').addEventListener('change', e=>{
+  $('cFile').addEventListener('change', e=>{
     const f = e.target.files && e.target.files[0]; if(!f) return;
     const r = new FileReader();
-    r.onload = ()=>{ $('stuText').value = String(r.result).replace(/^\uFEFF/,'').trim(); toast('List loaded. Tap Save.'); };
+    r.onload = ()=>{ $('cText').value = String(r.result).replace(/^\uFEFF/,'').trim(); toast('List loaded. Tap Save.'); };
     r.readAsText(f, 'utf-8'); e.target.value = '';
   });
-  $('stuForm').addEventListener('submit', e=>{
+  $('clsForm').addEventListener('submit', e=>{
     e.preventDefault();
+    const name = $('cName').value.trim(); if(!name) return;
     const toEn = t => t.replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const entries = $('stuText').value.split(/\r?\n/).map(line=>{
+    const entries = $('cText').value.split(/\r?\n/).map(line=>{
       const parts = line.split('|').map(p=>p.trim());
       return {name: parts[0].replace(/^\s*[\d٠-٩]+[\s\.\-\)]+/,'').trim(), sid: toEn(parts[1]||'')};
     }).filter(x=>x.name);
-    const old = S.students.slice();
-    S.students = entries.map(x=>{
+    let c = classById(clsId);
+    if(!c){ c = {id:uid(), name, students:[]}; S.classes.push(c); }
+    const old = c.students.slice();
+    c.students = entries.map(x=>{
       const i = old.findIndex(o=>(x.sid && o.sid===x.sid) || o.name===x.name);
       const keep = i>-1 ? old.splice(i,1)[0] : {id:uid()};
       return Object.assign(keep, {name:x.name, sid:x.sid});
     });
-    save(); closeSheets(); renderAll(); toast('Students saved');
+    c.name = name;
+    S.blocks.forEach(b=>{ if(!b.classId) b.classId = c.id; });
+    save(); renderAll(); subClose(); toast('Class saved');
+  });
+  $('cDelete').onclick = ()=>{
+    const used = S.blocks.filter(b=>b.classId===clsId).length;
+    if(used){ toast('This class is used by ' + used + ' block(s). Move them to another class first.'); return; }
+    if(Date.now() - clsDelArmed > 3000){ clsDelArmed = Date.now(); $('cDelete').textContent = 'Tap again to delete'; return; }
+    S.classes = S.classes.filter(c=>c.id!==clsId);
+    save(); renderAll(); subClose(); toast('Class deleted');
+  };
+
+  // block editor
+  let blkId = null, blkDelArmed = 0;
+  function openBlock(b){
+    blkId = b ? b.id : null; blkDelArmed = 0;
+    $('blkTitle').textContent = b ? 'Edit block' : 'New block';
+    $('bName').value = b ? b.name : '';
+    const sel = $('bClass'); sel.textContent='';
+    if(!S.classes.length) sel.add(new Option('Add a class first (Settings › Class)', ''));
+    S.classes.forEach(c=>sel.add(new Option(c.name + ' (' + c.students.length + ')', c.id)));
+    sel.value = b && b.classId ? b.classId : (S.classes[0] ? S.classes[0].id : '');
+    $('bHours').value = b && b.hours ? b.hours : '';
+    $('bPct').value = b ? (b.pct != null && b.pct !== '' ? b.pct : (b.allowed != null && b.hours ? Math.round(b.allowed/b.hours*100) : 20)) : 20;
+    $('bDelete').hidden = !b; $('bDelete').textContent = 'Delete block';
+    calcBlock(); subOpen('shBlock');
+  }
+  function calcBlock(){
+    const h = +$('bHours').value || 0, p = $('bPct').value;
+    $('bCalc').textContent = h && p !== '' ? 'Each student can miss ' + Math.round(h * +p / 100) + 'h (' + p + '% of ' + h + 'h).' : 'Write the total hours to see the allowed absence.';
+  }
+  ['bHours','bPct'].forEach(id=>$(id).addEventListener('input', calcBlock));
+  $('blkForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = $('bName').value.trim(); if(!name) return;
+    const data = {name, classId: $('bClass').value || null, hours: $('bHours').value === '' ? null : +$('bHours').value, pct: $('bPct').value === '' ? null : +$('bPct').value, allowed:null};
+    if(blkId){ Object.assign(blockById(blkId), data); }
+    else {
+      const b = Object.assign({id:uid(), color: PALETTE[S.blocks.length % PALETTE.length]}, data);
+      S.blocks.push(b);
+      if(!S.draft.blockId || !backTo){ S.draft.blockId = b.id; S.draft.lectureId = null; }
+    }
+    save(); renderAll(); subClose(); toast('Block saved');
+  });
+  $('bDelete').onclick = ()=>{
+    const n = S.lectures.filter(l=>l.blockId===blkId && l.done).length;
+    if(Date.now() - blkDelArmed > 4000){ blkDelArmed = Date.now(); $('bDelete').textContent = n ? 'Tap again: deletes ' + n + ' done lectures too' : 'Tap again to delete'; return; }
+    S.blocks = S.blocks.filter(b=>b.id!==blkId);
+    S.lectures = S.lectures.filter(l=>l.blockId!==blkId);
+    if(S.draft.blockId === blkId){ S.draft.blockId = S.blocks[0] ? S.blocks[0].id : null; S.draft.lectureId = null; }
+    save(); renderAll(); subClose(); toast('Block deleted');
+  };
+
+  // subject quick-add from Take
+  function openSubject(){ $('subName').value=''; subOpen('shSubject'); setTimeout(()=>$('subName').focus(), 60); }
+  $('subForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = addSubject($('subName').value); if(!name) return;
+    setDraft('subject', name); renderAll(); subClose(); toast('Subject added');
   });
 
   // backup / import
+  async function shareFile(file, okMsg){
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:file.name}); return true; }
+      catch(err){ if(err && err.name === 'AbortError') return false; throw err; }
+    }
+    const url = URL.createObjectURL(file); const a = document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    toast(okMsg); return true;
+  }
   async function backup(){
     const data = JSON.parse(JSON.stringify(S)); delete data.lastBackup;
-    const body = JSON.stringify({app:'attendance-pro', v:1, exported:new Date().toISOString(), data}, null, 1);
-    const name = 'Attendance Pro backup ' + todayStr() + '.json';
-    const file = new File([body], name, {type:'application/json'});
-    try{
-      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); }
-      else { const url = URL.createObjectURL(file); const a = document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 60000); }
-      S.lastBackup = Date.now(); save(); renderSettings(); renderTake(); toast('Backup ready. Save it in Files.');
-    }catch(err){ if(!err || err.name !== 'AbortError') toast('Couldn’t make the backup. Try again.'); }
+    const body = JSON.stringify({app:'attendance-pro', v:2, exported:new Date().toISOString(), data}, null, 1);
+    const file = new File([body], 'Attendance Pro backup ' + todayStr() + '.json', {type:'application/json'});
+    try{ if(await shareFile(file, 'Backup downloaded')){ S.lastBackup = Date.now(); save(); renderSettings(); renderTake(); toast('Backup ready. Save it in Files.'); } }
+    catch(err){ toast('Couldn’t make the backup. Try again.'); }
   }
   $('setBackup').onclick = backup;
   $('backupNoteBtn').onclick = backup;
@@ -1005,10 +1217,10 @@ button{cursor:pointer}
       try{
         const j = JSON.parse(String(r.result).replace(/^\uFEFF/,''));
         const d = j && j.data ? j.data : j;
-        if(!d || (!Array.isArray(d.students) && !Array.isArray(d.blocks))) throw 0;
+        if(!d || (!Array.isArray(d.students) && !Array.isArray(d.classes) && !Array.isArray(d.blocks))) throw 0;
         pending = normalize(JSON.parse(JSON.stringify(d)));
-        const taken_ = pending.lectures.filter(taken).length;
-        $('impInfo').textContent = 'This file has ' + pending.students.length + ' students, ' + pending.blocks.length + ' blocks (' + pending.blocks.map(b=>b.name).join(', ') + ') and ' + pending.lectures.length + ' lectures, ' + taken_ + ' of them taken.';
+        const nStu = pending.classes.reduce((a,c)=>a+c.students.length,0);
+        $('impInfo').textContent = 'This file has ' + pending.classes.length + ' class(es) with ' + nStu + ' students, ' + pending.blocks.length + ' block(s) (' + pending.blocks.map(b=>b.name).join(', ') + ') and ' + pending.lectures.length + ' lectures, ' + pending.lectures.filter(l=>l.done).length + ' done.';
         closeSheets(); openSheet('shImport');
       }catch(err){ toast('This file isn’t an Attendance Pro file.'); }
     };
@@ -1016,23 +1228,29 @@ button{cursor:pointer}
   });
   $('impReplace').onclick = ()=>{
     if(!pending) return;
-    const lb = S.lastBackup; S = pending; S.lastBackup = lb; pending = null;
+    const keep = {lastBackup:S.lastBackup, theme:S.theme, accent:S.accent};
+    S = Object.assign(pending, keep); pending = null;
     save(); closeSheets(); renderAll(); toast('Imported');
   };
   $('impAdd').onclick = ()=>{
     if(!pending) return;
     const P = pending; pending = null;
-    const stuMap = {};
-    P.students.forEach(ps=>{
-      let s = S.students.find(x=>(ps.sid && x.sid===ps.sid) || normAr(x.name)===normAr(ps.name));
-      if(!s){ s = {id:uid(), name:ps.name, sid:ps.sid||''}; S.students.push(s); }
-      stuMap[ps.id] = s.id;
+    const clsMap = {}, stuMap = {};
+    P.classes.forEach(pc=>{
+      let c = S.classes.find(x=>key(x.name)===key(pc.name));
+      if(!c){ c = {id:uid(), name:pc.name, students:[]}; S.classes.push(c); }
+      clsMap[pc.id] = c.id;
+      pc.students.forEach(ps=>{
+        let s = c.students.find(x=>(ps.sid && x.sid===ps.sid) || normAr(x.name)===normAr(ps.name));
+        if(!s){ s = {id:uid(), name:ps.name, sid:ps.sid||''}; c.students.push(s); }
+        stuMap[ps.id] = s.id;
+      });
     });
     P.subjects.forEach(addSubject);
     const blkMap = {};
     P.blocks.forEach(pb=>{
       let b = S.blocks.find(x=>key(x.name)===key(pb.name));
-      if(!b){ b = Object.assign({}, pb, {id:uid(), color: PALETTE[S.blocks.length % PALETTE.length]}); S.blocks.push(b); }
+      if(!b){ b = Object.assign({}, pb, {id:uid(), color: PALETTE[S.blocks.length % PALETTE.length], classId: clsMap[pb.classId] || (S.classes[0]&&S.classes[0].id) || null}); S.blocks.push(b); }
       blkMap[pb.id] = b.id;
     });
     let added = 0;
@@ -1051,9 +1269,8 @@ button{cursor:pointer}
   function openSheet(id){ $(id).hidden = false; }
   function closeSheets(){ document.querySelectorAll('.scrim').forEach(s=>s.hidden = true); }
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{
-    const fromBlock = !$('shBlock').hidden && blkReturn;
-    closeSheets();
-    if(fromBlock){ renderSettings(); openSheet(blkReturn); }
+    const sub = ['shClass','shBlock','shSubject'].some(id=>!$(id).hidden);
+    if(sub) subClose(); else closeSheets();
   }));
   document.querySelectorAll('.scrim').forEach(s=>s.addEventListener('click', e=>{ if(e.target===s) closeSheets(); }));
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheets(); });
@@ -1072,137 +1289,158 @@ button{cursor:pointer}
   let toastT;
   function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, 2600); }
 
-  // ---------- PDF ----------
+  // ---------- PDF (white sheet: present green, absent red) ----------
   const PF = '"IBM Plex Sans",Helvetica,Arial,sans-serif';
   const AF = '"IBM Plex Sans Arabic",Tahoma,sans-serif';
   const DF = '"Bricolage Grotesque","IBM Plex Sans",Helvetica,sans-serif';
-  const C = {ink:'#141B2B',muted:'#5C6577',line:'#D5DCE7',accent:'#1F5FBF',absent:'#B0432E',absentSoft:'#FBEDE9',late:'#B86E00',lateSoft:'#FDF3E1',zebra:'#F5F7FB'};
-  function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-  function fit(ctx, text, max){ let t = text; if(ctx.measureText(t).width <= max) return t; while(t.length>2 && ctx.measureText(t+'…').width > max) t = t.slice(0,-1); return t+'…'; }
-
-  function drawPages(l){
-    const W=1240, H=1754, M=90, rowH=44, footH=80;
-    const blk = blockById(l.blockId);
-    const rows = S.students.map((s,i)=>({n:i+1,name:s.name,sid:s.sid||'',p:!!l.marks[s.id],late:l.marks[s.id]==='late'}));
-    const hasSid = rows.some(r=>r.sid);
-    const d = dObj(l.date), g = fmtLong.format(d), h = fmtHij.format(d);
-    const firstTop = M+240, nextTop = M+80;
-    const perFirst = Math.floor((H-M-footH-firstTop-rowH)/rowH);
-    const perNext = Math.floor((H-M-footH-nextTop-rowH)/rowH);
-    const chunks = [rows.slice(0, perFirst)]; let i = perFirst;
-    while(i < rows.length){ chunks.push(rows.slice(i, i+perNext)); i += perNext; }
-    const L = M, R = W-M, pages = [];
-    const headLine = [l.subject, l.title].filter(Boolean).join(' · ');
+  const C = {ink:'#111111',muted:'#666666',line:'#D9D9D9',head:'#111111',ok:'#15803D',absent:'#C0262D',late:'#B45309'};
+  function fit(ctx, text, max){ let t = String(text); if(ctx.measureText(t).width <= max) return t; while(t.length>2 && ctx.measureText(t+'…').width > max) t = t.slice(0,-1); return t+'…'; }
+  function statusMark(x, kind, ix, iy, by){
+    x.lineWidth=3.2; x.lineCap='round'; x.lineJoin='round'; x.textAlign='left'; x.font='700 20px '+PF;
+    if(kind==='late'){ x.strokeStyle=C.late; x.lineWidth=2.6; x.beginPath(); x.arc(ix,iy,9,0,Math.PI*2); x.moveTo(ix,iy-5); x.lineTo(ix,iy+1); x.lineTo(ix+4,iy+3); x.stroke(); x.fillStyle=C.late; x.fillText('Late', ix+20, by); }
+    else if(kind==='present'){ x.strokeStyle=C.ok; x.beginPath(); x.moveTo(ix-8,iy); x.lineTo(ix-3,iy+6); x.lineTo(ix+9,iy-7); x.stroke(); x.fillStyle=C.ok; x.fillText('Present', ix+20, by); }
+    else if(kind==='absent'){ x.strokeStyle=C.absent; x.beginPath(); x.moveTo(ix-6,iy-6); x.lineTo(ix+6,iy+6); x.moveTo(ix+6,iy-6); x.lineTo(ix-6,iy+6); x.stroke(); x.fillStyle=C.absent; x.fillText('Absent', ix+20, by); }
+    else { x.fillStyle=C.muted; x.fillText('—', ix+20, by); }
+  }
+  // generic paged sheet: title block + info cells + table
+  function drawSheet(opt){
+    const W=1240, H=1754, M=90, rowH=44, footH=80, L=M, R=W-M;
+    const headH = opt.subline ? 290 : 250;
+    const firstTop = M + headH, nextTop = M + 80;
+    const perFirst = Math.floor((H-M-footH-firstTop-rowH)/rowH), perNext = Math.floor((H-M-footH-nextTop-rowH)/rowH);
+    const chunks = [opt.rows.slice(0, perFirst)]; let i = perFirst;
+    while(i < opt.rows.length){ chunks.push(opt.rows.slice(i, i+perNext)); i += perNext; }
+    const pages = [];
     chunks.forEach((chunk, pi)=>{
       const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
       const x = cv.getContext('2d'); x.direction='ltr'; x.textBaseline='alphabetic';
       x.fillStyle='#fff'; x.fillRect(0,0,W,H);
       let y;
       if(pi===0){
-        x.fillStyle=C.accent; x.fillRect(L, M-30, R-L, 8);
-        x.fillStyle=C.ink; x.font='700 54px '+DF; x.textAlign='left'; x.fillText('Attendance Sheet', L, M+62);
-        x.textAlign='right'; x.font='500 26px '+PF; x.fillText(g, R, M+40);
-        x.fillStyle=C.muted; x.font='400 23px '+PF; x.fillText(h, R, M+76);
-        x.strokeStyle=C.line; x.lineWidth=2; x.beginPath(); x.moveTo(L,M+110); x.lineTo(R,M+110); x.stroke();
-        const cells = [['BLOCK', blk ? blk.name : '—'], ['SUBJECT', l.subject || '—'], ['TITLE', l.title || '—'], ['STUDENTS', String(rows.length)]];
-        const widths = [0.25, 0.22, 0.41, 0.12].map(f=>f*(R-L));
-        let cx = L;
-        cells.forEach((cell,k)=>{
-          x.textAlign='left'; x.fillStyle=C.muted; x.font='500 20px '+PF; x.fillText(cell[0], cx, M+155);
-          x.fillStyle=C.ink; x.font='700 28px '+PF; x.fillText(fit(x, cell[1], widths[k]-24), cx, M+196);
-          cx += widths[k];
+        x.fillStyle=C.ink; x.font='700 50px '+DF; x.textAlign='left'; x.fillText(opt.title, L, M+40);
+        x.textAlign='right'; x.font='500 24px '+PF; x.fillText(opt.dateLine1, R, M+22);
+        x.fillStyle=C.muted; x.font='400 21px '+PF; x.fillText(opt.dateLine2, R, M+54);
+        x.strokeStyle=C.ink; x.lineWidth=2; x.beginPath(); x.moveTo(L,M+84); x.lineTo(R,M+84); x.stroke();
+        let cx = L; const total = opt.cells.reduce((a,c)=>a+c[2],0);
+        opt.cells.forEach(cell=>{
+          const w = cell[2]/total*(R-L);
+          x.textAlign='left'; x.fillStyle=C.muted; x.font='500 19px '+PF; x.fillText(cell[0], cx, M+128);
+          x.fillStyle=C.ink;
+          if(cell[3]==='ar'){ x.save(); x.direction='rtl'; x.textAlign='right'; x.font='700 26px '+AF; x.fillText(fit(x, cell[1], w-24), cx+w-24, M+168); x.restore(); }
+          else { x.font='700 25px '+PF; x.fillText(fit(x, cell[1], w-20), cx, M+168); }
+          cx += w;
         });
+        if(opt.subline){ x.textAlign='left'; x.fillStyle=C.ink; x.font='500 22px '+PF; x.fillText(fit(x, opt.subline, R-L), L, M+218); }
         y = firstTop;
       }else{
-        x.textAlign='left'; x.fillStyle=C.ink; x.font='700 26px '+PF;
-        x.fillText(fit(x, 'Attendance — ' + (blk ? blk.name : '') + (headLine ? ' · ' + headLine : ''), (R-L)*0.62), L, M+30);
-        x.textAlign='right'; x.fillStyle=C.muted; x.font='400 22px '+PF; x.fillText(g, R, M+30);
-        x.strokeStyle=C.line; x.lineWidth=2; x.beginPath(); x.moveTo(L,M+52); x.lineTo(R,M+52); x.stroke();
+        x.textAlign='left'; x.fillStyle=C.ink; x.font='700 24px '+PF; x.fillText(fit(x, opt.contTitle, (R-L)*0.65), L, M+30);
+        x.textAlign='right'; x.fillStyle=C.muted; x.font='400 21px '+PF; x.fillText(opt.dateLine1, R, M+30);
+        x.strokeStyle=C.ink; x.lineWidth=2; x.beginPath(); x.moveTo(L,M+50); x.lineTo(R,M+50); x.stroke();
         y = nextTop;
       }
-      const eNum = L+70, eSid = hasSid ? eNum+190 : eNum, eStat = R-190;
+      // table
+      const cols = opt.cols, tw = cols.reduce((a,c)=>a+c.w,0);
+      const xs = []; let acc = L; cols.forEach(c=>{ xs.push(acc); acc += c.w/tw*(R-L); }); xs.push(R);
       const tableTop = y;
-      x.fillStyle=C.accent; rrect(x,L,y,R-L,rowH,10); x.fill();
-      x.fillStyle='#fff'; x.font='700 20px '+PF; x.textAlign='center';
-      x.fillText('#', (L+eNum)/2, y+29);
-      if(hasSid) x.fillText('Student ID', (eNum+eSid)/2, y+29);
-      x.textAlign='left'; x.fillText('Name', eSid+16, y+29);
-      x.textAlign='center'; x.fillText('Status', (eStat+R)/2, y+29);
+      x.fillStyle=C.head; x.font='700 19px '+PF;
+      cols.forEach((c,k)=>{ x.textAlign = c.align==='center' ? 'center' : 'left'; const px = c.align==='center' ? (xs[k]+xs[k+1])/2 : xs[k]+14; x.fillText(c.label, px, y+29); });
       y += rowH;
-      chunk.forEach((r,k)=>{
-        const by = y+30;
-        x.fillStyle = r.late ? C.lateSoft : r.p ? (k%2 ? C.zebra : '#fff') : C.absentSoft;
-        x.fillRect(L,y,R-L,rowH);
-        x.strokeStyle=C.line; x.lineWidth=1; x.beginPath(); x.moveTo(L,y+rowH); x.lineTo(R,y+rowH); x.stroke();
-        x.fillStyle=C.muted; x.font='400 20px '+PF; x.textAlign='center'; x.fillText(String(r.n), (L+eNum)/2, by);
-        if(hasSid){ x.fillStyle=C.ink; x.font='500 20px '+PF; x.fillText(r.sid, (eNum+eSid)/2, by); }
-        x.save(); x.direction='rtl'; x.textAlign='right'; x.fillStyle=C.ink; x.font='500 22px '+AF;
-        x.fillText(fit(x, r.name, eStat-eSid-32), eStat-16, by); x.restore();
-        const ix = eStat+30, iy = y+rowH/2;
-        x.lineWidth=3.5; x.lineCap='round'; x.lineJoin='round'; x.textAlign='left'; x.font='700 20px '+PF;
-        if(r.late){
-          x.strokeStyle=C.late; x.lineWidth=3; x.beginPath(); x.arc(ix,iy,10,0,Math.PI*2); x.moveTo(ix,iy-6); x.lineTo(ix,iy+1); x.lineTo(ix+5,iy+4); x.stroke();
-          x.fillStyle=C.late; x.fillText('Late', ix+22, by);
-        }else if(r.p){
-          x.strokeStyle=C.accent; x.beginPath(); x.moveTo(ix-9,iy); x.lineTo(ix-3,iy+7); x.lineTo(ix+10,iy-8); x.stroke();
-          x.fillStyle=C.accent; x.fillText('Present', ix+22, by);
-        }else{
-          x.strokeStyle=C.absent; x.beginPath(); x.moveTo(ix-7,iy-7); x.lineTo(ix+7,iy+7); x.moveTo(ix+7,iy-7); x.lineTo(ix-7,iy+7); x.stroke();
-          x.fillStyle=C.absent; x.fillText('Absent', ix+22, by);
-        }
+      x.strokeStyle=C.ink; x.lineWidth=1.6; x.beginPath(); x.moveTo(L,y); x.lineTo(R,y); x.stroke();
+      chunk.forEach(r=>{
+        const by = y+30, iy = y+rowH/2;
+        cols.forEach((c,k)=>{
+          const v = r[c.key];
+          if(c.kind==='status'){ statusMark(x, v, xs[k]+30, iy, by); return; }
+          if(c.kind==='ar'){ x.save(); x.direction='rtl'; x.textAlign='right'; x.fillStyle=C.ink; x.font='500 22px '+AF; x.fillText(fit(x, v||'', xs[k+1]-xs[k]-28), xs[k+1]-14, by); x.restore(); return; }
+          x.fillStyle = c.muted ? C.muted : C.ink; x.font = (c.muted ? '400 ' : '500 ') + '20px '+PF;
+          x.textAlign = c.align==='center' ? 'center' : 'left';
+          const px = c.align==='center' ? (xs[k]+xs[k+1])/2 : xs[k]+14;
+          x.fillText(fit(x, v==null ? '' : v, xs[k+1]-xs[k]-24), px, by);
+        });
         y += rowH;
+        x.strokeStyle=C.line; x.lineWidth=1; x.beginPath(); x.moveTo(L,y); x.lineTo(R,y); x.stroke();
       });
       x.strokeStyle=C.line; x.lineWidth=1;
-      [eNum, hasSid?eSid:null, eStat].filter(v=>v!==null).forEach(vx=>{ x.beginPath(); x.moveTo(vx,tableTop+rowH); x.lineTo(vx,y); x.stroke(); });
-      x.strokeRect(L, tableTop, R-L, y-tableTop);
+      for(let k=1;k<cols.length;k++){ x.beginPath(); x.moveTo(xs[k],tableTop+8); x.lineTo(xs[k],y); x.stroke(); }
       const fy = H-M;
-      x.textAlign='left'; x.fillStyle=C.muted; x.font='400 20px '+PF;
-      x.fillText(fit(x, [blk ? blk.name : '', headLine, l.date].filter(Boolean).join(' · '), (R-L)*0.7), L, fy);
+      x.textAlign='left'; x.fillStyle=C.muted; x.font='400 19px '+PF; x.fillText(fit(x, opt.footer, (R-L)*0.72), L, fy);
       x.textAlign='right'; x.fillText('Page ' + (pi+1) + ' of ' + chunks.length, R, fy);
       pages.push(cv);
     });
     return pages;
   }
-  async function makePdf(l){
+  async function toPdf(pages, title){
     try{
       await Promise.all([
         document.fonts.load('400 24px "IBM Plex Sans"'), document.fonts.load('500 24px "IBM Plex Sans"'), document.fonts.load('700 24px "IBM Plex Sans"'),
-        document.fonts.load('500 24px "IBM Plex Sans Arabic"', 'ع'), document.fonts.load('700 40px "Bricolage Grotesque"')
+        document.fonts.load('500 24px "IBM Plex Sans Arabic"', 'ع'), document.fonts.load('700 24px "IBM Plex Sans Arabic"', 'ع'), document.fonts.load('700 40px "Bricolage Grotesque"')
       ]);
     }catch(e){}
-    const pages = drawPages(l);
+    const cvs = pages();
     const pdf = new window.jspdf.jsPDF({unit:'pt', format:'a4', compress:true});
-    pages.forEach((cv,i)=>{ if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,595.28,841.89); });
-    pdf.setProperties({title:'Attendance ' + lecLabel(l) + ' ' + l.date});
+    cvs.forEach((cv,i)=>{ if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,595.28,841.89); });
+    pdf.setProperties({title});
     return pdf.output('blob');
   }
-  $('shareBtn').onclick = async ()=>{
-    const l = current();
-    if(!S.students.length){ toast('Add students first'); return; }
-    if(!l || !taken(l)){ toast('Mark at least one student first'); return; }
-    if(!l.subject){ toast('Choose the subject first'); $('tSubject').focus(); return; }
+  const safe = s => (s||'').replace(/[\/\\:*?"<>|]+/g,'-').trim();
+  function lecturePages(l){
+    const blk = blockById(l.blockId), cls = classOf(blk), studs = studentsOf(blk), d = dObj(l.date);
+    const rows = studs.map((s,i)=>({n:String(i+1), sid:s.sid||'', name:s.name, st: l.marks[s.id]==='late' ? 'late' : l.marks[s.id] ? 'present' : (l.done ? 'absent' : 'none')}));
+    const hasSid = rows.some(r=>r.sid);
+    const cols = [{key:'n',label:'#',w:7,align:'center',muted:true}];
+    if(hasSid) cols.push({key:'sid',label:'Student ID',w:17,align:'center'});
+    cols.push({key:'name',label:'Name',w:hasSid?56:73,kind:'ar'},{key:'st',label:'Status',w:20,kind:'status'});
+    const head = [l.subject, l.title].filter(Boolean).join(' · ');
+    return ()=>drawSheet({
+      title:'Attendance Sheet', dateLine1: fmtLong.format(d), dateLine2: fmtHij.format(d),
+      cells:[['CLASS', cls ? cls.name : '—', 11], ['BLOCK', blk ? blk.name : '—', 21], ['SUBJECT', l.subject || '—', 22], ['TITLE', l.title || '—', 46]],
+      cols, rows, contTitle:'Attendance — ' + [cls && cls.name, blk && blk.name, head].filter(Boolean).join(' · '),
+      footer:[cls && cls.name, blk && blk.name, head, l.date].filter(Boolean).join(' · ')
+    });
+  }
+  async function shareLecturePdf(l, btn){
+    const studs = studentsOf(blockById(l.blockId));
+    if(!studs.length){ toast('Add students first'); return; }
+    if(!hasMarks(l) && !l.done){ toast('Mark the students who came first'); return; }
     if(!window.jspdf){ toast('The PDF tool didn’t load. Check your connection and reopen the app.'); return; }
-    const btn = $('shareBtn'), lbl = btn.querySelector('span');
+    const lbl = btn.querySelector('span') || btn, old = lbl.textContent;
     btn.disabled = true; lbl.textContent = 'Preparing PDF…';
     try{
-      const blob = await makePdf(l);
-      const safe = s => (s||'').replace(/[\/\\:*?"<>|]+/g,'-').trim();
-      const blk = blockById(l.blockId);
-      const name = ['Attendance', blk && safe(blk.name), safe(l.subject), safe(l.title), l.date].filter(Boolean).join(' - ') + '.pdf';
-      const file = new File([blob], name, {type:'application/pdf'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file], title:name}); }
-        catch(err){ if(err && err.name !== 'AbortError') throw err; }
-      }else{
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = name;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url), 60000);
-        toast('PDF downloaded');
-      }
+      const blk = blockById(l.blockId), cls = classOf(blk);
+      const blob = await toPdf(lecturePages(l), 'Attendance ' + lecLabel(l) + ' ' + l.date);
+      const name = ['Attendance', cls && safe(cls.name), blk && safe(blk.name), safe(l.subject), safe(l.title), l.date].filter(Boolean).join(' - ') + '.pdf';
+      const ok = await shareFile(new File([blob], name, {type:'application/pdf'}), 'PDF downloaded');
+      if(ok && !l.done){ l.done = true; if(!S.lectures.includes(l)) S.lectures.push(l); save(); renderAll(); if(!$('shLecture').hidden) openLectureSheet(l); toast('Attendance taken ✅'); }
     }catch(e){ toast('Couldn’t create the PDF. Try again.'); }
-    finally{ btn.disabled = false; lbl.textContent = 'Share PDF'; }
+    finally{ btn.disabled = false; lbl.textContent = old; }
+  }
+  $('shareBtn').onclick = ()=>{
+    if(!S.draft.blockId){ openBlock(null); return; }
+    const l = current();
+    if(!l || (!hasMarks(l) && !l.done)){ toast('Mark the students who came first'); return; }
+    shareLecturePdf(l, $('shareBtn'));
   };
+  async function shareStudentPdf(s, blockId, btn){
+    if(!window.jspdf){ toast('The PDF tool didn’t load. Check your connection and reopen the app.'); return; }
+    const b = blockById(blockId), cls = classOf(b), allowed = allowedFor(b), o = stats(blockId)[s.id];
+    const lecs = S.lectures.filter(l=>l.blockId===blockId && l.done).sort((x,y)=>x.date.localeCompare(y.date) || (x.time||'').localeCompare(y.time||''));
+    const rows = lecs.map((l,i)=>({n:String(i+1), date:fmtShort.format(dObj(l.date)), subj:l.subject||'', title:l.title||'', st: l.marks[s.id]==='late' ? 'late' : l.marks[s.id] ? 'present' : 'absent'}));
+    const cols = [{key:'n',label:'#',w:6,align:'center',muted:true},{key:'date',label:'Date',w:17},{key:'subj',label:'Subject',w:20},{key:'title',label:'Title',w:38},{key:'st',label:'Status',w:19,kind:'status'}];
+    const now = new Date();
+    const sub = 'Present ' + o.pres + '   ·   Late ' + o.late + '   ·   Absent ' + o.absN + ' (' + fmtH(o.abs) + (allowed!=null ? ' of ' + fmtH(allowed) + ' allowed' : '') + ')';
+    const old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing PDF…';
+    try{
+      const blob = await toPdf(()=>drawSheet({
+        title:'Student Attendance', dateLine1: fmtLong.format(now), dateLine2: fmtHij.format(now),
+        cells:[['STUDENT', s.name, 50, 'ar'], ['ID', s.sid || '—', 16], ['CLASS', cls ? cls.name : '—', 11], ['BLOCK', b ? b.name : '—', 23]],
+        subline: sub, cols, rows: rows.length ? rows : [{n:'', date:'', subj:'No lectures done yet', title:'', st:'none'}],
+        contTitle:'Student Attendance — ' + (s.sid || '') + ' · ' + (b ? b.name : ''), footer:[s.sid, cls && cls.name, b && b.name].filter(Boolean).join(' · ')
+      }), 'Student attendance ' + (s.sid||''));
+      const name = ['Student attendance', safe(s.sid || s.name), b && safe(b.name), todayStr()].filter(Boolean).join(' - ') + '.pdf';
+      await shareFile(new File([blob], name, {type:'application/pdf'}), 'PDF downloaded');
+    }catch(e){ toast('Couldn’t create the PDF. Try again.'); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
 
   showTab('Take');
 })();
