@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
-/* Layout: phone app, three bottom tabs (Take, Calendar, Records); settings is a sheet split into sections */
+/* Layout: phone app, three bottom tabs (Take, Calendar, History); settings is a sheet split into sections */
 :root{
   --bg:#F3F5F9; --surface:#FFFFFF; --ink:#141B2B; --muted:#5C6577; --line:#DAE0EA;
   --accent:#1F5FBF; --accent-ink:#FFFFFF;
@@ -84,6 +84,11 @@ button{cursor:pointer}
 .t{padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .t b{display:block;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .t small{color:var(--muted);font-size:13px}
+button.t{text-align:left;width:100%;cursor:pointer}
+button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tally .t[data-f="all"][aria-pressed="true"]{border-color:var(--line);box-shadow:none}
+.filter-note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin:-4px 2px}
+.filter-note button{border:0;background:transparent;color:var(--accent);font-weight:600}
 .t.p b{color:var(--ok)} .t.a b{color:var(--absent)} .t.l b{color:var(--late)} .t.n b{color:var(--muted)}
 .bar-track{display:flex;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar-fill{height:100%;background:var(--ok);transition:width .25s ease}
@@ -145,7 +150,14 @@ button{cursor:pointer}
 .day{border:0;background:transparent;border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-variant-numeric:tabular-nums}
 .day.out{opacity:.35}
 .day.today b{color:var(--accent)}
-.day[aria-pressed="true"]{background:var(--accent-soft)}
+.day[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.day.quiz{background:var(--late-soft)} .day.quiz b{color:var(--late)}
+.day.exam{background:var(--absent-soft)} .day.exam b{color:var(--absent)}
+.badge.exam{background:var(--absent-soft);color:var(--absent)}
+.tkind{font-weight:700;letter-spacing:.04em}
+.tkind.exam{color:var(--absent)} .tkind.quiz{color:var(--late)}
+.cal-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 14px 12px}
+.cal-key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
 .day b{font-size:15px;font-weight:600}
 .dots{display:flex;gap:3px;height:6px}
 .dots i{width:6px;height:6px;border-radius:50%}
@@ -282,10 +294,10 @@ button{cursor:pointer}
   </section>
 
   <section class="tally" aria-live="polite">
-    <div class="t p"><b id="nP">0</b><small>Present</small></div>
-    <div class="t l"><b id="nL">0</b><small>Late</small></div>
-    <div class="t n" id="tA"><b id="nA">0</b><small id="nALbl">Unmarked</small></div>
-    <div class="t"><b id="nT">0</b><small>Total</small></div>
+    <button type="button" class="t p" data-f="present" aria-pressed="false"><b id="nP">0</b><small>Present</small></button>
+    <button type="button" class="t l" data-f="late" aria-pressed="false"><b id="nL">0</b><small>Late</small></button>
+    <button type="button" class="t n" id="tA" data-f="rest" aria-pressed="false"><b id="nA">0</b><small id="nALbl">Unmarked</small></button>
+    <button type="button" class="t" data-f="all" aria-pressed="true"><b id="nT">0</b><small>Total</small></button>
   </section>
   <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="fill" style="width:0"></div><div class="bar-late" id="fillL" style="width:0"></div></div>
   <div class="legend"><span><i style="background:var(--ok)"></i>1 tap: present</span><span><i style="background:var(--late)"></i>2 taps: late</span><span><i style="background:var(--line)"></i>3 taps: clear</span></div>
@@ -293,6 +305,7 @@ button{cursor:pointer}
   <div class="tools">
     <button class="chip" type="button" id="allBtn">Mark all present</button>
     <button class="chip" type="button" id="clearBtn">Clear</button>
+    <button class="chip" type="button" id="tSort">Sort: List #</button>
   </div>
 
   <div class="search">
@@ -300,6 +313,7 @@ button{cursor:pointer}
     <input type="search" id="tSearch" placeholder="Search by name or student ID" aria-label="Search students">
   </div>
 
+  <div class="filter-note" id="fNote" hidden><span id="fNoteTxt"></span><button type="button" id="fNoteClr">Show all</button></div>
   <ol class="card list" id="tList"></ol>
 </main>
 
@@ -317,6 +331,7 @@ button{cursor:pointer}
       <button class="icon-btn" type="button" id="calNext" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-key"><span><i style="background:var(--absent-soft);box-shadow:inset 0 0 0 1px var(--absent)"></i>Exam (Mid, Final, OSPE)</span><span><i style="background:var(--late-soft);box-shadow:inset 0 0 0 1px var(--late)"></i>Quiz (TBL, PI, Capstone)</span></div>
   </section>
   <div class="top">
     <p class="day-title" id="calDayTitle"></p>
@@ -329,7 +344,7 @@ button{cursor:pointer}
 <!-- ============ RECORDS ============ -->
 <main class="wrap" id="pageRec" hidden>
   <header class="top">
-    <h1 class="brand">Records</h1>
+    <h1 class="brand">History</h1>
     <button class="icon-btn" type="button" data-open-settings aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div class="sel big"><select id="rBlock" aria-label="Block"></select></div>
@@ -340,7 +355,7 @@ button{cursor:pointer}
     <div class="tools" id="rAlerts"></div>
     <button class="btn" type="button" id="rReport">Block report PDF</button>
   </section>
-  <div class="seg" role="group" aria-label="Records view">
+  <div class="seg" role="group" aria-label="History view">
     <button type="button" id="segStu" aria-pressed="true">Students</button>
     <button type="button" id="segLec" aria-pressed="false">Block lectures</button>
   </div>
@@ -359,6 +374,7 @@ button{cursor:pointer}
       <button class="chip" type="button" data-lf="all" aria-pressed="true">All</button>
       <button class="chip" type="button" data-lf="todo" aria-pressed="false">To take</button>
       <button class="chip" type="button" data-lf="done" aria-pressed="false">Done ✅</button>
+      <button class="chip primary" type="button" id="rAddLec">+ Add lecture</button>
     </div>
     <ol class="card list" id="rLecList"></ol>
   </div>
@@ -389,7 +405,7 @@ button{cursor:pointer}
     </button>
     <button class="tab" type="button" data-tab="Rec">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>
-      Records
+      History
     </button>
   </div>
 </nav>
@@ -545,8 +561,8 @@ button{cursor:pointer}
     </div>
     <h3>Attendance</h3>
     <ul class="hist" id="ldList"></ul>
-    <details>
-      <summary class="hint" style="cursor:pointer;padding:6px 0">Edit details or delete</summary>
+    <details id="ldDetails">
+      <summary class="chip" style="cursor:pointer;display:inline-flex;align-items:center;list-style:none">✏️ Edit lecture</summary>
       <form id="ldForm" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
         <div class="row2">
           <div class="field"><label for="ldSubject">Subject</label><div class="sel"><select id="ldSubject"></select></div></div>
@@ -556,11 +572,23 @@ button{cursor:pointer}
           <div class="field"><label for="ldDate">Date</label><input class="txt" id="ldDate" type="date" dir="ltr" lang="en"></div>
           <div class="field"><label for="ldTime">Time</label><input class="txt" id="ldTime" type="time" dir="ltr" lang="en"></div>
         </div>
-        <div class="field"><label for="ldHours">Counts as (hours)</label><input class="txt" id="ldHours" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+        <div class="row2">
+          <div class="field"><label for="ldType">Type</label><div class="sel"><select id="ldType"><option value="lecture">Lecture</option><option value="lab">Lab</option><option value="quiz">Quiz (TBL, PI, Capstone)</option><option value="exam">Exam (Mid, Final, OSPE)</option></select></div></div>
+          <div class="field"><label for="ldHours">Counts as (hours)</label><input class="txt" id="ldHours" type="number" inputmode="decimal" min="0.5" step="0.5"></div>
+        </div>
         <button class="btn" type="submit">Save changes</button>
         <button class="btn danger" type="button" id="ldDelete">Delete lecture</button>
       </form>
     </details>
+  </div>
+</div>
+
+<div class="scrim" id="shPick" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="sheet-head"><h2 id="pickTitle">Which lecture?</h2><button class="chip" type="button" data-close>Close</button></div>
+    <p class="hint">Pick today’s lecture so the attendance goes to the right one.</p>
+    <ol class="card list" id="pickList"></ol>
+    <button class="btn" type="button" id="pickNew">New lecture: choose the subject and title first</button>
   </div>
 </div>
 
@@ -576,7 +604,10 @@ button{cursor:pointer}
       <div class="field"><label for="aDate">Date</label><input class="txt" id="aDate" type="date" dir="ltr" lang="en" required></div>
       <div class="field"><label for="aTime">Time</label><input class="txt" id="aTime" type="time" dir="ltr" lang="en"></div>
     </div>
-    <div class="field"><label for="aHours">Counts as (hours)</label><input class="txt" id="aHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="1"></div>
+    <div class="row2">
+      <div class="field"><label for="aType">Type</label><div class="sel"><select id="aType"><option value="lecture">Lecture</option><option value="lab">Lab</option><option value="quiz">Quiz (TBL, PI, Capstone)</option><option value="exam">Exam (Mid, Final, OSPE)</option></select></div></div>
+      <div class="field"><label for="aHours">Counts as (hours)</label><input class="txt" id="aHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="1"></div>
+    </div>
     <div class="btns">
       <button class="btn primary" type="submit">Save</button>
       <button class="btn" type="button" data-close>Cancel</button>
@@ -679,6 +710,14 @@ button{cursor:pointer}
   const fmtMonth = new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
   const fmtHij = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
   const lecLabel = l => [l.subject, l.title].filter(Boolean).join(' · ') || 'Lecture';
+  function autoType(t){ t = t || ''; if(/\b(mid|final|ospe)\b|\bexam\b|midexam/i.test(t)) return 'exam'; if(/^(tbl|pi|capstone|quiz)|\b(tbl|pi|capstone|quiz)\s*-?\d*\b/i.test(t)) return 'quiz'; if(/^lab/i.test(t)) return 'lab'; return 'lecture'; }
+  const typeOf = l => l.type || autoType(l.title);
+  function meterColor(ratio){
+    const r = Math.max(0, Math.min(1, ratio || 0));
+    const dark = document.documentElement.dataset.theme !== 'light';
+    if(ratio >= 1) return dark ? 'hsl(8,85%,58%)' : 'hsl(8,78%,34%)';
+    return dark ? 'hsl(' + (40 - 22*r) + ',95%,' + (72 - 16*r) + '%)' : 'hsl(' + (40 - 24*r) + ',92%,' + (60 - 24*r) + '%)';
+  }
   function arToday(){
     const d = new Date();
     try{
@@ -766,7 +805,7 @@ button{cursor:pointer}
   }
 
   // ---------- TAKE ----------
-  let query = '';
+  let query = '', tFilter = 'all', tSort = 'list';
   function fillBlockSelect(sel, value, withAdd){
     sel.textContent = '';
     if(!S.blocks.length) sel.add(new Option('No blocks yet', ''));
@@ -811,7 +850,15 @@ button{cursor:pointer}
     if(!S.blocks.length){ list.appendChild(emptyLi('Add your first block to start.', 'Add block', ()=>openBlock(null))); return; }
     if(!studs.length){ list.appendChild(emptyLi('This block’s class has no students.', 'Open classes', ()=>openSettings('class'))); return; }
     const marks = l ? l.marks : {};
-    const items = searchIn(studs, query);
+    const want = v => tFilter==='all' || (tFilter==='present' && v===true) || (tFilter==='late' && v==='late') || (tFilter==='rest' && !v);
+    const items = searchIn(studs, query).filter(x=>want(marks[x.s.id]));
+    if(!query.trim()){
+      if(tSort==='name') items.sort((a,b)=>a.s.name.localeCompare(b.s.name, 'ar'));
+      else if(tSort==='sid') items.sort((a,b)=>(a.s.sid||'').localeCompare(b.s.sid||'', 'en', {numeric:true}) || a.i-b.i);
+    }
+    document.querySelectorAll('.tally [data-f]').forEach(t=>t.setAttribute('aria-pressed', t.dataset.f===tFilter));
+    $('fNote').hidden = tFilter==='all';
+    $('fNoteTxt').textContent = 'Showing ' + ({present:'present', late:'late', rest: l && l.done ? 'absent' : 'unmarked'}[tFilter]||'') + ': ' + items.length;
     items.forEach(({s,i})=>{
       const li = document.createElement('li');
       const btn = document.createElement('button');
@@ -823,8 +870,21 @@ button{cursor:pointer}
       btn.querySelector('.sid').textContent = s.sid || '';
       li.appendChild(btn); list.appendChild(li);
     });
-    if(!items.length){ const li=document.createElement('li'); li.className='empty'; li.textContent='No student matches your search'; list.appendChild(li); }
+    if(!items.length){ const li=document.createElement('li'); li.className='empty'; li.textContent = tFilter!=='all' && !query ? 'Nobody here' : 'No student matches your search'; list.appendChild(li); }
   }
+  document.querySelectorAll('.tally [data-f]').forEach(t=>t.onclick = ()=>{ tFilter = (tFilter===t.dataset.f || t.dataset.f==='all') ? 'all' : t.dataset.f; renderTake(); });
+  $('fNoteClr').onclick = ()=>{ tFilter = 'all'; renderTake(); };
+  $('tSort').onclick = ()=>{ tSort = {list:'name', name:'sid', sid:'list'}[tSort]; $('tSort').textContent = {list:'Sort: List #', name:'Sort: Name', sid:'Sort: Student ID'}[tSort]; renderTake(); };
+  // ask which lecture before the first mark when nothing says which one
+  function needsPick(){ return !current() && !S.draft.subject && !(S.draft.title||'').trim(); }
+  function openPick(){
+    const t = todayStr(), list = $('pickList'); list.textContent = '';
+    const todays = S.lectures.filter(l=>l.date===t && !l.done && blockById(l.blockId) && typeOf(l)!=='exam').sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+    if(!todays.length) list.appendChild(emptyLi('No lectures today in your calendar.'));
+    todays.forEach(l=>list.appendChild(lecItem(l, 'time', ()=>openLecture(l))));
+    openSheet('shPick');
+  }
+  $('pickNew').onclick = ()=>{ closeSheets(); $('tSubject').focus(); toast('Choose the subject and write the title, then mark the students'); };
   function emptyLi(msg, label, fn){
     const li = document.createElement('li'); li.className='empty';
     const dv = document.createElement('div'); dv.textContent = msg; li.appendChild(dv);
@@ -845,6 +905,7 @@ button{cursor:pointer}
   $('tList').addEventListener('click', e=>{
     const b = e.target.closest('.row'); if(!b) return;
     if(!S.draft.blockId){ openBlock(null); return; }
+    if(needsPick()){ openPick(); return; }
     const before = hasMarks(current());
     const l = ensureLecture(), id = b.dataset.id;
     if(!l.marks[id]) l.marks[id] = true; else if(l.marks[id] === true) l.marks[id] = 'late'; else delete l.marks[id];
@@ -870,7 +931,7 @@ button{cursor:pointer}
   function toMin(t){ const [h,m] = (t||'00:00').split(':').map(Number); return h*60 + (m||0); }
   function upNextLecture(){
     const t = todayStr(), nowM = new Date().getHours()*60 + new Date().getMinutes();
-    const ok = l => !l.done && blockById(l.blockId);
+    const ok = l => !l.done && blockById(l.blockId) && typeOf(l)!=='exam';
     const byTime = (a,b)=>(a.time||'99').localeCompare(b.time||'99');
     const todays = S.lectures.filter(l=>l.date===t && ok(l)).sort(byTime);
     if(todays.length){ const started = todays.filter(l=>toMin(l.time) <= nowM + 30); return {l: started.length ? started[started.length-1] : todays[0], today:true}; }
@@ -902,6 +963,7 @@ button{cursor:pointer}
   $('allBtn').onclick = ()=>{
     if(!S.draft.blockId){ openBlock(null); return; }
     const studs = curStudents(); if(!studs.length) return;
+    if(needsPick()){ openPick(); return; }
     const sn = snap();
     const l = ensureLecture();
     studs.forEach(s=>{ if(!l.marks[s.id]) l.marks[s.id] = true; });
@@ -954,6 +1016,8 @@ button{cursor:pointer}
       if(s===tdy) b.classList.add('today');
       b.setAttribute('aria-pressed', s===calSel ? 'true':'false');
       const n = document.createElement('b'); n.textContent = dt.getDate(); b.appendChild(n);
+      const kinds = (byDay[s]||[]).map(typeOf);
+      if(kinds.includes('exam')) b.classList.add('exam'); else if(kinds.includes('quiz')) b.classList.add('quiz');
       const dots = document.createElement('span'); dots.className='dots';
       const seen = [];
       (byDay[s]||[]).forEach(l=>{ if(seen.includes(l.blockId)) return; seen.push(l.blockId); const blk = blockById(l.blockId); const i=document.createElement('i'); i.style.background = blk ? blk.color : 'var(--muted)'; dots.appendChild(i); });
@@ -978,8 +1042,12 @@ button{cursor:pointer}
     const bd = document.createElement('span'); bd.className='bd';
     const t = document.createElement('b'); t.textContent = l.title || l.subject || 'Lecture';
     const sm = document.createElement('span'); sm.textContent = left==='time' ? [blk ? blk.name : '', l.title ? l.subject : ''].filter(Boolean).join(' · ') : [l.title ? l.subject : '', fmtShort.format(dObj(l.date)).split(',')[0] + (l.time ? ' ' + l.time : '')].filter(Boolean).join(' · ');
+    const kind = typeOf(l);
+    if(kind==='exam' || kind==='quiz'){ const k = document.createElement('span'); k.className = 'tkind ' + kind; k.textContent = (kind==='exam' ? 'EXAM' : 'QUIZ') + ' · '; sm.prepend(k); }
     bd.append(t, sm);
-    b.append(stripe, tm, bd, badgeFor(l));
+    const bdg = badgeFor(l);
+    if(kind==='exam' && !l.done && !hasMarks(l)){ bdg.className = 'badge exam'; bdg.textContent = 'Exam'; }
+    b.append(stripe, tm, bd, bdg);
     b.onclick = onClick;
     li.appendChild(b);
     return li;
@@ -987,18 +1055,20 @@ button{cursor:pointer}
   $('calPrev').onclick = ()=>{ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()-1, 1); renderCal(); };
   $('calNext').onclick = ()=>{ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 1); renderCal(); };
   $('calToday').onclick = ()=>{ calSel = todayStr(); const t = dObj(calSel); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); renderCal(); };
-  $('calAdd').onclick = ()=>{
+  function openAdd(date, blockId){
     if(!S.blocks.length){ openBlock(null); return; }
-    const cb = currentBlock(calSel);
-    fillBlockSelect($('aBlock'), (cb && cb.id) || S.draft.blockId, false);
+    const cb = currentBlock(date);
+    fillBlockSelect($('aBlock'), blockId || (cb && cb.id) || S.draft.blockId, false);
     fillSubjectSelect($('aSubject'), '', false);
-    $('aTitle').value = ''; $('aDate').value = calSel; $('aTime').value = ''; $('aHours').value = 1;
+    $('aTitle').value = ''; $('aDate').value = date; $('aTime').value = ''; $('aHours').value = 1; $('aType').value = 'lecture';
     openSheet('shAdd');
-  };
+  }
+  $('calAdd').onclick = ()=>openAdd(calSel);
+  $('aTitle').addEventListener('input', e=>{ $('aType').value = autoType(e.target.value); });
   $('addForm').addEventListener('submit', e=>{
     e.preventDefault();
     const blockId = $('aBlock').value; if(!blockById(blockId)) return;
-    const l = {id:uid(), blockId, subject:$('aSubject').value, title:$('aTitle').value.trim(), date:$('aDate').value || calSel, time:$('aTime').value || '', hours:Math.max(0.5, +$('aHours').value || 1), marks:{}, done:false, scheduled:true};
+    const l = {id:uid(), blockId, subject:$('aSubject').value, title:$('aTitle').value.trim(), date:$('aDate').value || calSel, time:$('aTime').value || '', hours:Math.max(0.5, +$('aHours').value || 1), type:$('aType').value, marks:{}, done:false, scheduled:true};
     S.lectures.push(l); save();
     calSel = l.date; const t = dObj(calSel); calMonth = new Date(t.getFullYear(), t.getMonth(), 1);
     closeSheets(); renderAll(); renderCal(); toast('Lecture added');
@@ -1046,8 +1116,10 @@ button{cursor:pointer}
         btn.querySelector('.sid').textContent = (s.sid ? s.sid : '') + (o.late ? (s.sid ? ' · ' : '') + 'Late ' + o.late + '×' : '');
         const mt = btn.querySelector('.mtxt'); mt.className = 'mtxt ' + lv;
         mt.querySelector('b').textContent = 'Absent ' + fmtH(o.abs) + (allowed!=null ? ' / ' + fmtH(allowed) : '');
-        const me = btn.querySelector('.meter'); me.className = 'meter ' + lv;
-        me.querySelector('i').style.width = allowed ? Math.min(100, o.abs/allowed*100) + '%' : (o.abs ? '100%' : '0');
+        const me = btn.querySelector('.meter'), ratio = allowed ? o.abs/allowed : (o.abs ? 1 : 0);
+        me.querySelector('i').style.width = Math.min(100, ratio*100) + '%';
+        me.querySelector('i').style.background = meterColor(ratio);
+        if(o.abs) mt.querySelector('b').style.color = meterColor(Math.max(ratio, .5));
         btn.onclick = ()=>openStudentSheet(s, recBlock);
         li.appendChild(btn); list.appendChild(li);
       });
@@ -1062,6 +1134,7 @@ button{cursor:pointer}
   }
   $('rBlock').addEventListener('change', e=>{ recBlock = e.target.value; recLevel = 'all'; renderRec(); });
   $('rReport').onclick = ()=>shareBlockPdf(recBlock, $('rReport'));
+  $('rAddLec').onclick = ()=>{ const b = blockById(recBlock); openAdd(b && b.start && b.start > todayStr() ? b.start : todayStr(), recBlock); };
   $('segStu').onclick = ()=>{ recView='stu'; renderRec(); };
   $('segLec').onclick = ()=>{ recView='lec'; renderRec(); };
   document.querySelectorAll('[data-lf]').forEach(x=>x.onclick = ()=>{ recFilter = x.dataset.lf; renderRec(); });
@@ -1076,8 +1149,10 @@ button{cursor:pointer}
     $('sdSub').textContent = [s.sid, cls && cls.name, b && b.name].filter(Boolean).join(' · ');
     $('sdMtxt').className = 'mtxt ' + lv;
     $('sdMval').textContent = fmtH(o.abs) + (allowed!=null ? ' of ' + fmtH(allowed) + ' allowed' : '');
-    $('sdMeter').className = 'meter big ' + lv;
-    $('sdMeter').querySelector('i').style.width = allowed ? Math.min(100, o.abs/allowed*100) + '%' : (o.abs ? '100%' : '0');
+    const ratio = allowed ? o.abs/allowed : (o.abs ? 1 : 0);
+    $('sdMeter').querySelector('i').style.width = Math.min(100, ratio*100) + '%';
+    $('sdMeter').querySelector('i').style.background = meterColor(ratio);
+    $('sdMval').style.color = o.abs ? meterColor(Math.max(ratio, .5)) : '';
     $('sdP').textContent = o.pres; $('sdL').textContent = o.late; $('sdA').textContent = o.absN;
     const fill = (ul, arr) => {
       ul.textContent='';
@@ -1107,13 +1182,13 @@ button{cursor:pointer}
       li.append(n, w, st); ul.appendChild(li);
     });
     fillSubjectSelect($('ldSubject'), l.subject, false);
-    $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldTime').value = l.time || ''; $('ldHours').value = l.hours || 1;
+    $('ldName').value = l.title || ''; $('ldDate').value = l.date; $('ldTime').value = l.time || ''; $('ldHours').value = l.hours || 1; $('ldType').value = typeOf(l); $('ldDetails').open = false;
     openSheet('shLecture');
   }
   $('ldForm').addEventListener('submit', e=>{
     e.preventDefault();
     const l = S.lectures.find(x=>x.id===ldId); if(!l) return;
-    l.subject = $('ldSubject').value; l.title = $('ldName').value.trim(); l.date = $('ldDate').value || l.date; l.time = $('ldTime').value || ''; l.hours = Math.max(0.5, +$('ldHours').value || 1);
+    l.subject = $('ldSubject').value; l.title = $('ldName').value.trim(); l.date = $('ldDate').value || l.date; l.time = $('ldTime').value || ''; l.hours = Math.max(0.5, +$('ldHours').value || 1); l.type = $('ldType').value;
     save(); closeSheets(); renderAll(); toast('Saved');
   });
   $('ldOpen').onclick = ()=>{ const l = S.lectures.find(x=>x.id===ldId); if(l) openLecture(l); };
@@ -1365,6 +1440,7 @@ button{cursor:pointer}
     P.blocks.forEach(pb=>{
       let b = S.blocks.find(x=>key(x.name)===key(pb.name));
       if(!b){ b = Object.assign({}, pb, {id:uid(), color: PALETTE[S.blocks.length % PALETTE.length], classId: clsMap[pb.classId] || (S.classes[0]&&S.classes[0].id) || null}); S.blocks.push(b); }
+      else { ['hours','pct','start','end'].forEach(k=>{ if((b[k]==null || b[k]==='') && pb[k]!=null) b[k] = pb[k]; }); }
       blkMap[pb.id] = b.id;
     });
     let added = 0;
@@ -1385,7 +1461,7 @@ button{cursor:pointer}
     const updated = new Date().toISOString();
     const blocks = S.blocks.map(b=>({id:b.id, name:b.name, start:b.start||null, end:b.end||null, hours:b.hours, pct:b.pct, allowed:b.allowed, color:b.color}));
     const ids = new Set(blocks.map(b=>b.id));
-    const lectures = S.lectures.filter(l=>ids.has(l.blockId)).map(l=>({id:l.id, blockId:l.blockId, subject:l.subject||'', title:l.title||'', date:l.date, time:l.time||'', hours:l.hours||1}));
+    const lectures = S.lectures.filter(l=>ids.has(l.blockId)).map(l=>({id:l.id, blockId:l.blockId, subject:l.subject||'', title:l.title||'', date:l.date, time:l.time||'', hours:l.hours||1, type:l.type||''}));
     return {app:'attendance-pro-blocks', v:1, updated, subjects:S.subjects.slice(), blocks, lectures};
   }
   function applyBlocks(R){
@@ -1402,7 +1478,7 @@ button{cursor:pointer}
     const remoteIds = new Set();
     (R.lectures||[]).forEach(rl=>{
       remoteIds.add(rl.id);
-      const fields = {blockId:rl.blockId, subject:rl.subject, title:rl.title, date:rl.date, time:rl.time, hours:rl.hours||1};
+      const fields = {blockId:rl.blockId, subject:rl.subject, title:rl.title, date:rl.date, time:rl.time, hours:rl.hours||1, type:rl.type||''};
       let l = S.lectures.find(x=>x.id===rl.id) || findByKey(fields);
       if(l){ Object.assign(l, fields); l.id = rl.id; l.scheduled = true; }
       else S.lectures.push(Object.assign({id:rl.id, marks:{}, done:false, scheduled:true}, fields));
@@ -1520,8 +1596,10 @@ button{cursor:pointer}
       cols.forEach((c,k)=>{ x.textAlign = c.align==='center' ? 'center' : 'left'; const px = c.align==='center' ? (xs[k]+xs[k+1])/2 : xs[k]+14; x.fillText(c.label, px, y+29); });
       y += rowH;
       x.strokeStyle=C.ink; x.lineWidth=1.6; x.beginPath(); x.moveTo(L,y); x.lineTo(R,y); x.stroke();
+      const TINT = {present:'#E6F4EA', late:'#FDF0DC', absent:'#FBE1E1'};
       chunk.forEach(r=>{
         const by = y+30, iy = y+rowH/2;
+        if(r.st && TINT[r.st]){ x.fillStyle = TINT[r.st]; x.fillRect(L, y+1, R-L, rowH-1); }
         cols.forEach((c,k)=>{
           const v = r[c.key];
           if(c.kind==='status'){ statusMark(x, v, xs[k]+30, iy, by); return; }
