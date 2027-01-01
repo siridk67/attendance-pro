@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -217,6 +217,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 .tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--muted)}
 .tab[aria-current="page"]{color:var(--accent)}
 
+html,body,button,a,label,input,select,textarea,.row{touch-action:manipulation}
 /* sheets */
 .scrim{position:fixed;inset:0;background:rgba(8,14,12,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{width:100%;max-width:560px;background:var(--surface);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:up .22s ease}
@@ -225,6 +226,8 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 .sheet h2{font-family:var(--f-display);font-weight:700;font-size:20px;margin:0}
 .sheet h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 0}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-head.sticky{position:sticky;top:-18px;margin-top:-18px;padding:18px 0 8px;background:var(--surface);z-index:2}
+.xbtn{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink,inherit);font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;color:var(--muted);font-weight:500}
 .field textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;width:100%;min-height:220px;resize:vertical;line-height:1.7;font-family:var(--f-ar);direction:rtl}
@@ -394,7 +397,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="rSearch" placeholder="Search" aria-label="Search students">
       </div>
-      <button class="chip" type="button" id="rSort">Sort: Name</button>
+      <button class="chip" type="button" id="rSort">Sort: List #</button>
     </div>
     <ol class="card list" id="rStuList"></ol>
   </div>
@@ -446,7 +449,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 <!-- ============ SHEETS ============ -->
 <div class="scrim" id="shSettings" hidden>
   <div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-    <div class="sheet-head"><h2 id="setTitle">Settings</h2><button class="chip" type="button" data-close>Done</button></div>
+    <div class="sheet-head sticky"><h2 id="setTitle">Settings</h2><button class="chip" type="button" data-close>Done</button></div>
     <div class="seg" role="group" aria-label="Settings section" id="setSeg">
       <button type="button" data-sec="class" aria-pressed="true">Class</button>
       <button type="button" data-sec="blocks" aria-pressed="false">Blocks</button>
@@ -500,7 +503,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 
 <div class="scrim" id="shClass" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="clsTitle" id="clsForm">
-    <h2 id="clsTitle">Class</h2>
+    <div class="sheet-head sticky"><h2 id="clsTitle">Class</h2><button class="xbtn" type="button" data-close aria-label="Close">✕</button></div>
     <div class="field"><label for="cName">Class name</label><input class="txt" id="cName" required></div>
     <div class="field">
       <label for="cText">Students, one per line</label>
@@ -519,7 +522,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 
 <div class="scrim" id="shBlock" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="blkTitle" id="blkForm">
-    <h2 id="blkTitle">Block</h2>
+    <div class="sheet-head sticky"><h2 id="blkTitle">Block</h2><button class="xbtn" type="button" data-close aria-label="Close">✕</button></div>
     <div class="field"><label for="bName">Block name</label><input class="txt" id="bName" required></div>
     <div class="field"><label for="bClass">Class</label><div class="sel"><select id="bClass"></select></div></div>
     <div class="row2">
@@ -572,7 +575,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 
 <div class="scrim" id="shStudent" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sdName">
-    <div class="sheet-head"><h2 id="sdName" dir="auto" style="font-family:var(--f-ar)"></h2><button class="chip" type="button" data-close>Close</button></div>
+    <div class="sheet-head sticky"><h2 id="sdName" dir="auto" style="font-family:var(--f-ar)"></h2><button class="chip" type="button" data-close>Close</button></div>
     <p class="hint" id="sdSub"></p>
     <div class="mtxt" id="sdMtxt"><span>Absence</span><b id="sdMval"></b></div>
     <div class="meter big" id="sdMeter"><i style="width:0"></i></div>
@@ -591,7 +594,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 
 <div class="scrim" id="shLecture" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
-    <div class="sheet-head"><h2 id="ldTitle">Lecture</h2><button class="chip" type="button" data-close>Close</button></div>
+    <div class="sheet-head sticky"><h2 id="ldTitle">Lecture</h2><button class="chip" type="button" data-close>Close</button></div>
     <p class="hint" id="ldSum"></p>
     <div class="minitally">
       <div class="t p"><b id="ldP">0</b><small>Present</small></div>
@@ -628,7 +631,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 
 <div class="scrim" id="shPick" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
-    <div class="sheet-head"><h2 id="pickTitle">Which lecture?</h2><button class="chip" type="button" data-close>Close</button></div>
+    <div class="sheet-head sticky"><h2 id="pickTitle">Which lecture?</h2><button class="chip" type="button" data-close>Close</button></div>
     <p class="hint">Pick today’s lecture so the attendance goes to the right one.</p>
     <ol class="card list" id="pickList"></ol>
     <button class="btn" type="button" id="pickNew">New lecture: choose the subject and title first</button>
@@ -637,7 +640,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
 
 <div class="scrim" id="shAdd" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle" id="addForm">
-    <h2 id="addTitle">New lecture</h2>
+    <div class="sheet-head sticky"><h2 id="addTitle">New lecture</h2><button class="xbtn" type="button" data-close aria-label="Close">✕</button></div>
     <div class="field"><label for="aBlock">Block</label><div class="sel"><select id="aBlock" required></select></div></div>
     <div class="row2">
       <div class="field"><label for="aSubject">Subject</label><div class="sel"><select id="aSubject"></select></div></div>
@@ -1164,7 +1167,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
   });
 
   // ---------- RECORDS ----------
-  let recView = 'stu', recSort = 'name', recQuery = '', recFilter = 'all', recBlock = null, recLevel = 'all';
+  let recView = 'stu', recSort = 'list', recQuery = '', recFilter = 'all', recBlock = null, recLevel = 'all';
   function renderRec(){
     if(!blockById(recBlock)) recBlock = S.draft.blockId || (S.blocks[0] && S.blocks[0].id);
     fillBlockSelect($('rBlock'), recBlock, false);
@@ -1201,6 +1204,8 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       al.hidden = !nOver && !nWarn;
       let items = searchIn(studs, recQuery);
       if(recLevel !== 'all') items = items.filter(x=>level(st[x.s.id].abs, allowed)===recLevel);
+      if(recSort==='name' && !recQuery.trim()) items.sort((a,b)=>a.s.name.localeCompare(b.s.name, 'ar'));
+      else if(recSort==='sid' && !recQuery.trim()) items.sort((a,b)=>(a.s.sid||'').localeCompare(b.s.sid||'', 'en', {numeric:true}) || a.i-b.i);
       if(recSort==='abs') items.sort((x,y)=>st[y.s.id].abs - st[x.s.id].abs || st[y.s.id].late - st[x.s.id].late || x.i - y.i);
       const list = $('rStuList'); list.textContent='';
       if(!studs.length){ list.appendChild(emptyLi('No students in this block’s class.', 'Open classes', ()=>openSettings('class'))); return; }
@@ -1237,7 +1242,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
   $('segLec').onclick = ()=>{ recView='lec'; renderRec(); };
   $('segRecent').onclick = ()=>{ recView='recent'; renderRec(); };
   document.querySelectorAll('[data-lf]').forEach(x=>x.onclick = ()=>{ recFilter = x.dataset.lf; renderRec(); });
-  $('rSort').onclick = ()=>{ recSort = recSort==='name' ? 'abs' : 'name'; $('rSort').textContent = recSort==='name' ? 'Sort: Name' : 'Sort: Most absent'; renderRec(); };
+  $('rSort').onclick = ()=>{ recSort = {list:'name', name:'sid', sid:'abs', abs:'list'}[recSort]; $('rSort').textContent = {list:'Sort: List #', name:'Sort: Name', sid:'Sort: Student ID', abs:'Sort: Most absent'}[recSort]; renderRec(); };
   $('rSearch').addEventListener('input', e=>{ recQuery = e.target.value; renderRec(); });
 
   let sdStudent = null, sdBlock = null;
@@ -1598,12 +1603,14 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
       });
     });
     P.subjects.forEach(addSubject);
-    (P.events||[]).forEach(pe=>{ const ex = S.events.find(e=>e.id===pe.id || (e.date===pe.date && key(e.title)===key(pe.title))); if(ex) Object.assign(ex, pe); else S.events.push(Object.assign({}, pe)); });
+    (P.events||[]).forEach(pe=>{ const ex = S.events.find(e=>e.id===pe.id || (e.date===pe.date && key(e.title)===key(pe.title)));
+      if(pe.removed){ if(ex) S.events = S.events.filter(e=>e!==ex); return; }
+      if(ex) Object.assign(ex, pe); else S.events.push(Object.assign({}, pe)); });
     const blkMap = {};
     P.blocks.forEach(pb=>{
       let b = S.blocks.find(x=>key(x.name)===key(pb.name));
       if(!b){ b = Object.assign({}, pb, {id:uid(), color: PALETTE[S.blocks.length % PALETTE.length], classId: clsMap[pb.classId] || (S.classes[0]&&S.classes[0].id) || null}); S.blocks.push(b); }
-      else { ['hours','pct','start','end'].forEach(k=>{ if((b[k]==null || b[k]==='') && pb[k]!=null) b[k] = pb[k]; }); }
+      else { ['start','end','hours'].forEach(k=>{ if(pb[k]!=null && pb[k]!=='') b[k] = pb[k]; }); if((b.pct==null || b.pct==='') && pb.pct!=null) b.pct = pb.pct; }
       blkMap[pb.id] = b.id;
     });
     let added = 0;
@@ -1650,7 +1657,7 @@ button.t[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px va
     });
     // lectures removed from the shared file go away here too, unless attendance was taken on them
     (S.sync.ids||[]).forEach(id=>{ if(!remoteIds.has(id)){ const l = S.lectures.find(x=>x.id===id); if(l && !hasMarks(l) && !l.done) S.lectures = S.lectures.filter(x=>x!==l); } });
-    if(Array.isArray(R.events)) S.events = R.events.slice();
+    if(Array.isArray(R.events)) S.events = R.events.filter(e=>!e.removed);
     S.sync = {updated:R.updated||'', ids:[...remoteIds], blocks:[...remoteBlocks], checked:Date.now()};
     if(!S.draft.blockId && S.blocks[0]) S.draft.blockId = S.blocks[0].id;
     return true;
